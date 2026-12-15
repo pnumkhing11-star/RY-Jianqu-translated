@@ -75,3 +75,32 @@ test("G major staff mapping applies F sharp without shifting scale degrees", asy
   );
   assert.equal(result.text,"4 5 6 7");
 });
+
+
+test("major-key diatonic scale degrees remain 1 through 7 in common sharp and flat keys", () => {
+  const cases = [
+    ["C", ["C4","D4","E4","F4","G4","A4","B4"]],
+    ["G", ["G4","A4","B4","C5","D5","E5","F#5"]],
+    ["D", ["D4","E4","F#4","G4","A4","B4","C#5"]],
+    ["A", ["A4","B4","C#5","D5","E5","F#5","G#5"]],
+    ["F", ["F4","G4","A4","Bb4","C5","D5","E5"]],
+    ["Bb", ["Bb3","C4","D4","Eb4","F4","G4","A4"]],
+    ["Eb", ["Eb4","F4","G4","Ab4","Bb4","C5","D5"]]
+  ];
+  for (const [key, pitches] of cases) {
+    const result = convertToJianpu(pitches.map(pitch => ({pitch})), key);
+    assert.equal(result.text, "1 2 3 4 5 6 7", key);
+  }
+});
+
+test("minor-key mapping uses relative major as Jianpu 1", () => {
+  const cases = [
+    ["Am", ["C4","D4","E4","F4","G4","A4","B4"]],
+    ["Dm", ["F4","G4","A4","Bb4","C5","D5","E5"]],
+    ["Em", ["G4","A4","B4","C5","D5","E5","F#5"]]
+  ];
+  for (const [key, pitches] of cases) {
+    const result = convertToJianpu(pitches.map(pitch => ({pitch})), key);
+    assert.equal(result.text, "1 2 3 4 5 6 7", key);
+  }
+});
