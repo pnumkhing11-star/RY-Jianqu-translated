@@ -106,7 +106,7 @@ function convertEvent(event, referencePc) {
     return { ...event, degree: 0, accidental: "", numeral: "0", octaveDotsAbove: 0, octaveDotsBelow: 0, rhythm };
   }
   const converted = pitchToDegree(event.pitch, referencePc);
-  return { ...event, ...converted, numeral: String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };
+  return { ...event, ...converted, numeral: String(converted.degree), displayNumeral: (converted.accidental || "") + String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };
 }
 
 /**
@@ -129,7 +129,7 @@ export function convertToJianpu(events, key = "C") {
       const group = [];
       const groupId = event.chordGroup;
       while (i < converted.length && converted[i].chordGroup === groupId) group.push(converted[i++]);
-      const text = group.map(item => item.numeral).join("");
+      const text = group.map(item => item.displayNumeral ?? item.numeral).join("");
       chunks.push({ type: "chord", text: `(${text})`, notes: group });
       continue;
     }
