@@ -89,7 +89,7 @@ The next engineering step is to evaluate a browser-compatible OMR candidate and 
 - A browser-native MusicXML parser is available at `src/musicxml-parser.js` for uncompressed `score-partwise` XML.
 - The page imports MusicXML locally, groups output by part/staff/voice, and can download converted Jianpu text as a local TXT file.
 - A small G-major MusicXML fixture is available at `examples/g-major.musicxml`; expected first-pass melody output is `12 3 7`.
-- PNG/JPG/WEBP now have an experimental browser-only OMR Lite prototype in `src/omr-lite.js`: grayscale/Otsu thresholding, five-line staff search, heuristic notehead candidates, and pitch candidates under a treble-clef assumption. The page offers manual pitch/duration correction and local TXT export.
+- PNG/JPG/WEBP now have an experimental browser-only OMR Lite prototype in `src/omr-lite.js`: grayscale/Otsu thresholding, five-line staff search, heuristic notehead candidates, and pitch candidates under a treble-clef assumption. The page offers manual pitch/duration correction, staff selection, and local TXT/PNG export.
 - The image workflow now includes note-position markers, false-positive deletion, manual note/rest insertion, pitch/duration correction, staff-system selection, basic stem/fill duration guesses, simple beam grouping, and a first PNG overlay/export pass.
 - This prototype is not production OMR and does not meet a verified accuracy target yet. PDF remains preview-only.
 - PNG score overlay/export is available as an experimental first pass for raster images. PDF page rendering and PDF export are still missing.
@@ -102,4 +102,8 @@ The next engineering step is to evaluate a browser-compatible OMR candidate and 
 - Before adding any third-party library or model, verify its license, redistribution terms, offline/browser behavior, size, and whether any usage can incur a charge.
 - The current MusicXML parser uses only built-in browser APIs. It does not download models or contact external services at runtime.
 - If free hosting would require making a personal repository public, do not change repository visibility without the owner's explicit decision. A local static server is a zero-cost alternative.
-\n\n## OMR Lite implementation notes\n\nSee `docs/OMR_LITE.md`. The prototype deliberately favors a correction-first workflow over silently inventing uncertain notes. Its confidence values are heuristic and must not be interpreted as measured probabilities. Do not claim 80-90% accuracy until tested against a labeled score set.\n
+
+
+## OMR Lite implementation notes
+
+See `docs/OMR_LITE.md`. The prototype deliberately favors a correction-first workflow over silently inventing uncertain notes. Its confidence values are heuristic and must not be interpreted as measured probabilities. Do not claim 80-90% accuracy until tested against a labeled score set.
