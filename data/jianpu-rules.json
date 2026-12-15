@@ -189,7 +189,35 @@
       "lower_octaves": "Place octave dots below the Jianpu numeral at the base of the numeral.",
       "multiple_octaves": "Stack one dot for each octave difference.",
       "placement": "Dots follow the note's register: high notes have dots above; low notes have dots below.",
-      "status": "owner_supplied_rule"
+      "status": "owner_confirmed_direction_reference_octave_provisional",
+      "reference_octave": "Use the ordinary/reference C octave as the baseline. For the initial implementation, C4 is the provisional baseline unless the owner supplies a different reference octave.",
+      "examples": [
+        {
+          "staff_pitch": "C4",
+          "jianpu_text": "1",
+          "meaning": "reference C, no octave dot"
+        },
+        {
+          "staff_pitch": "C5",
+          "jianpu_text": "1 with one dot above",
+          "meaning": "C one octave above the reference C"
+        },
+        {
+          "staff_pitch": "C6",
+          "jianpu_text": "1 with two dots above",
+          "meaning": "C two octaves above the reference C"
+        },
+        {
+          "staff_pitch": "C3",
+          "jianpu_text": "1 with one dot below",
+          "meaning": "C one octave below the reference C"
+        },
+        {
+          "staff_pitch": "C2",
+          "jianpu_text": "1 with two dots below",
+          "meaning": "C two octaves below the reference C"
+        }
+      ]
     },
     "extrapolation": {
       "enabled": true,
@@ -357,13 +385,29 @@
         "keyboard_fallback": "b",
         "status": "owner_supplied"
       },
-      "note": "Only sharp and flat prefixes are displayed when required. Natural is interpreted but not printed."
+      "note": "Only sharp and flat prefixes are displayed when required. Natural is interpreted but not printed.",
+      "measure_scope": {
+        "rule": "Use standard staff-notation accidental scope as the default: an explicit sharp, flat, or natural applies to subsequent occurrences of the same written note name in the same octave within the same measure. It remains in effect until the barline or another accidental changes it. The accidental state resets at each barline, after which the key signature applies again.",
+        "natural_behavior": "A natural sign cancels the applicable sharp or flat and restores the note to its natural letter pitch for the remainder of that measure. Do not print a natural symbol in Jianpu.",
+        "octave_scope": "Treat the accidental as octave-specific by default; do not automatically carry it to the same note in another octave.",
+        "confidence": "implementation_default_selected_for_owner; may be adjusted after testing against the user's preferred score-reading convention"
+      },
+      "key_signature_changes": {
+        "rule": "When a new key signature appears mid-piece, use its altered pitches when reading the staff, but continue converting those pitches into degrees using the original opening key's Jianpu 1 reference. Do not reset Jianpu 1.",
+        "status": "implementation_default"
+      }
     },
     "key_change_handling": {
       "rule": "Keep the original key's Jianpu degree mapping throughout the piece, even if the music changes key later. Do not reset 1 to the newly introduced key.",
-      "example_as_provided_by_owner": "If the original key is G=1 and the music changes to key A, the owner stated that A should be written as 7 according to the original key mapping.",
-      "status": "needs_example_clarification",
-      "clarification": "In the ordinary G-major scale mapping, A is degree 2, not 7. Preserve the user's stated intent to keep the original mapping, but do not encode the example as a verified pitch mapping until clarified."
+      "example": {
+        "opening_key": "G major",
+        "later_key_signature": "A major",
+        "note": "A",
+        "jianpu_degree": 2,
+        "explanation": "A remains degree 2 in the original G-major mapping."
+      },
+      "pitch_reading": "Read the written pitch using the key signature currently shown at that point in the score, then express that pitch using the original opening key's Jianpu degree mapping.",
+      "status": "confirmed_by_owner"
     },
     "ornament_and_expression_marks": {
       "tie": "Preserve the source Tie marking on/above the corresponding Jianpu notes.",
@@ -419,9 +463,9 @@
       }
     },
     "tie_slur_tuplet": {
-      "behavior": "Preserve the original Tie, Slur, and Tuplet markings in the Jianpu output.",
-      "placement": "Keep the markings visually associated with the corresponding Jianpu notes, following the source score.",
-      "status": "owner_supplied_rule"
+      "behavior": "Preserve the original Tie, Slur, and Tuplet markings as they appear in the source score.",
+      "placement": "Keep them in their original visual position and shape relative to the source staff and notes; do not translate, remove, or recreate them as a different symbol.",
+      "status": "owner_confirmed"
     },
     "chords_and_simultaneous_notes": {
       "chords": {
@@ -432,14 +476,25 @@
         "rule": "Do not automatically arrange/group these in the first implementation. Leave sufficient space for the owner to arrange them manually."
       },
       "status": "owner_supplied_rule"
+    },
+    "layout": {
+      "jianpu_position": "Place each translated Jianpu note above the original five-line staff, aligned horizontally with the corresponding original notehead. Preserve the original staff and notation underneath.",
+      "long_systems": "If a staff line/system is long, continue placing the Jianpu annotation above that same staff line/system, following the horizontal position of each source note. Do not move the Jianpu to a separate line unless there is insufficient space.",
+      "source_alignment": "Maintain note-to-note horizontal alignment as closely as possible.",
+      "simultaneous_melody": "Leave sufficient blank space above the staff at the corresponding horizontal positions for the owner to arrange simultaneous melodic notes/voices manually. Do not auto-group them in the first implementation.",
+      "chords": "Place chord degrees together in parentheses, e.g. (357), aligned with the source chord.",
+      "accidentals": "Place sharp/flat symbols slightly above and to the right of the corresponding Jianpu numeral.",
+      "octave_dots": "Place octave dots above the numeral for notes above the reference C octave, and below the numeral for notes below it. Stack one dot per octave difference.",
+      "rhythm_marks": "Place duration underlines beneath the numeral; place duration dashes and rhythm dots according to Jianpu duration notation, keeping octave dots visually distinct.",
+      "preserved_marks": "Keep Tie, Slur, and Tuplet marks as they appear in the original score, in their original visual relationship to the notes. Do not independently reinterpret or redraw them in the first implementation.",
+      "status": "owner_confirmed_layout_direction"
     }
   },
   "not_yet_defined": [
-    "Whether an accidental applies only to one note, the remainder of a measure, or across octaves",
-    "How to represent simultaneous melody voices in the output layout beyond leaving manual space",
-    "Exact graphical spacing and positioning for accidental symbols, octave dots, ties, slurs, and tuplets",
-    "How tuplets should be represented numerically if the original tuplet bracket/number cannot simply be copied",
-    "Clef and staff-position decoding for OMR"
+    "Exact reference octave for the ordinary C baseline; C4 is used provisionally for implementation.",
+    "How to interpret unusual notation or ambiguous OMR readings; the correction interface must allow manual correction.",
+    "Exact visual collision handling when Jianpu annotations overlap original score markings or adjacent systems.",
+    "How to detect and preserve all original graphical marks reliably during OMR."
   ],
   "validation": {
     "reference_sequence_transcribed": true,
@@ -447,8 +502,11 @@
     "owner_supplied_rhythm_and_rest_rules_added": true,
     "owner_supplied_notation_placement_rules_added": true,
     "owner_approved": false,
-    "notes": "The user has confirmed that the original key mapping remains the reference throughout the piece. Other listed rules are recorded from the user's instructions but still need test examples and implementation validation.",
-    "key_change_rule_confirmed": true
+    "notes": "The owner confirmed the Jianpu overlay should sit above the original five-line staff, with each note aligned to its source notehead; octave dots go above or below relative to the ordinary C reference octave; and original Tie, Slur, and Tuplet marks remain unchanged. Standard accidental scope and measure behavior were selected as implementation defaults to avoid requiring the owner to supply music-theory details.",
+    "key_change_rule_confirmed": true,
+    "accidental_scope_default_selected": true,
+    "octave_direction_confirmed": true,
+    "tie_slur_tuplet_preservation_confirmed": true
   },
   "database_file": "data/jianpu-rules.json"
 }
