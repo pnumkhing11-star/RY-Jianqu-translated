@@ -213,7 +213,21 @@ export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) 
   const systems=findStaffLines(binary,width,height);
   if(!systems.length) return { systems:[], events:[], warnings:["ไม่พบบรรทัด 5 เส้นที่ชัดเจน ลองใช้ภาพสแกนตรงและคมชัดขึ้น"] };
   const system=systems[Math.min(Math.max(0,systemIndex),systems.length-1)];
-  const events=detectHeads(binary,width,height,system,key);
+
+  // Remove only the thin horizontal staff-line pixels before notehead detection.
+  // This reduces false noteheads created where a staff line crosses the scan windows.
+  // Keep the original binary image for staff detection; use this cleaned copy for heads/stems/beams.
+  const noteBinary = binary.slice();
+  for (const lineY of system.lines) {
+    const center = Math.round(lineY);
+    for (let dy=-1; dy<=1; dy++) {
+      const y = center + dy;
+      if (y < 0 || y >= height) continue;
+      const base = y * width;
+      for (let x=0; x<width; x++) noteBinary[base+x] = 0;
+    }
+  }
+  const events=detectHeads(noteBinary,width,height,system,key);
   return {
     systems:systems.map((s,i)=>({index:i,lines:s.lines,spacing:s.spacing})),
     selectedSystem:systemIndex,
