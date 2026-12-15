@@ -45,3 +45,11 @@ test("standalone octave notes show octave dots in text preview", () => {
   const result = convertToJianpu([{pitch:"C3"},{pitch:"C5"}], "C");
   assert.equal(result.text, "1̣ 1̇");
 });
+
+test("Fly Me to the Moon opening reference in D major descends as 1-dot, 7, 6, 5", () => {
+  const result = convertToJianpu(
+    ["D5","C#5","B4","A4"].map(pitch => ({pitch})),
+    "D"
+  );
+  assert.equal(result.text, "1\u0307 7 6 5");
+});
