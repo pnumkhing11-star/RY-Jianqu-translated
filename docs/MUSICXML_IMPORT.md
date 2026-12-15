@@ -17,7 +17,9 @@ Use the **ลองไฟล์ตัวอย่าง** button in the website,
 - Beam begin/continue/end grouping
 - Chord grouping through MusicXML `<chord/>`
 - Rests, ties, slurs and tuplets retained as event metadata
-- Key signature changes update written pitch while Jianpu degree mapping stays anchored to the opening key\n- Standalone short notes show underlines; octave register is shown with combining dot marks in the text preview\n- Converted results can be downloaded as a local `.txt` file
+- Key signature changes update written pitch while Jianpu degree mapping stays anchored to the opening key
+- Standalone short notes show underlines; octave register is shown with combining dot marks in the text preview
+- Converted results can be downloaded as a local `.txt` file
 
 ## Not yet supported
 - Compressed `.mxl` archives
