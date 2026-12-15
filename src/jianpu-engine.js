@@ -114,7 +114,8 @@ function convertEvent(event, referencePc) {
   }
   const converted = pitchToDegree(event.pitch, referencePc);
   const result = { ...event, ...converted, numeral: String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };
-  result.displayNumeral = formatDisplayNumeral(result);\n  return result;
+  result.displayNumeral = formatDisplayNumeral(result);
+  return result;
 }
 
 /**
