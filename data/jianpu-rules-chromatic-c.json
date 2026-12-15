@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project": "RY Jianqu Translator",
-  "rule_set_id": "chromatic_major_reference_c",
-  "status": "draft_from_user_reference_image",
+  "rule_set_id": "key-signature-relative-major-jianpu",
+  "status": "draft_with_owner_supplied_conversion_rules",
   "source": {
     "type": "user_supplied_image",
     "filename": "IMG_7815.jpeg",
@@ -10,64 +10,325 @@
     "reference_tonic": "C",
     "reference_mode": "major",
     "reference_octave": 4,
-    "owner_confirmation": "The reference sequence is transcribed from the supplied image. Octave-dot convention is represented according to standard Jianpu notation and should be confirmed by the owner."
+    "owner_confirmation": "The reference sequence is transcribed from the supplied image. Octave-dot convention is represented according to standard Jianpu notation and should be confirmed by the owner.",
+    "owner_supplied_rules": [
+      "Find the key signature and identify the major key; assign its root as Jianpu 1.",
+      "For minor keys, use the relative major key signature and major-key degree mapping; the minor tonic is degree 6.",
+      "Map pitches to scale degrees 1-7 and prefix accidentals outside the key with sharp or flat symbols.",
+      "Use octave dots above or below numerals, stacking for multiple octaves.",
+      "Quarter note is one beat and is written as a plain numeral.",
+      "Each dash after a numeral adds one beat to its duration.",
+      "One underline halves duration; two underlines quarter it.",
+      "A dot after a numeral lengthens its duration by half.",
+      "Rests use 0 with matching duration dashes or underlines."
+    ]
   },
   "rules": {
-    "conversion_basis": "Map each pitch to its semitone distance above the tonic, then look up the Jianpu chromatic degree. Octave is handled separately.",
+    "conversion_basis": "Determine the key signature. For major keys, map the tonic to 1 and diatonic scale tones to degrees 1-7. For minor keys, use the relative major key signature and mapping; the minor tonic is degree 6. Apply explicit accidentals outside the key as prefixes. Determine octave independently.",
     "reference_tonic": "C",
     "reference_mode": "major",
     "reference_pitch": "C4",
     "reference_midi": 60,
     "chromatic_scale": [
-      {"semitones_from_tonic": 0, "staff_pitch": ["C"], "jianpu": "1", "degree": 1, "alteration": "natural"},
-      {"semitones_from_tonic": 1, "staff_pitch": ["C#", "Db"], "jianpu": "#1", "degree": 1, "alteration": "sharp"},
-      {"semitones_from_tonic": 2, "staff_pitch": ["D"], "jianpu": "2", "degree": 2, "alteration": "natural"},
-      {"semitones_from_tonic": 3, "staff_pitch": ["D#", "Eb"], "jianpu": "b3", "degree": 3, "alteration": "flat"},
-      {"semitones_from_tonic": 4, "staff_pitch": ["E"], "jianpu": "3", "degree": 3, "alteration": "natural"},
-      {"semitones_from_tonic": 5, "staff_pitch": ["F"], "jianpu": "4", "degree": 4, "alteration": "natural"},
-      {"semitones_from_tonic": 6, "staff_pitch": ["F#", "Gb"], "jianpu": "#4", "degree": 4, "alteration": "sharp"},
-      {"semitones_from_tonic": 7, "staff_pitch": ["G"], "jianpu": "5", "degree": 5, "alteration": "natural"},
-      {"semitones_from_tonic": 8, "staff_pitch": ["G#", "Ab"], "jianpu": "b6", "degree": 6, "alteration": "flat"},
-      {"semitones_from_tonic": 9, "staff_pitch": ["A"], "jianpu": "6", "degree": 6, "alteration": "natural"},
-      {"semitones_from_tonic": 10, "staff_pitch": ["A#", "Bb"], "jianpu": "b7", "degree": 7, "alteration": "flat"},
-      {"semitones_from_tonic": 11, "staff_pitch": ["B"], "jianpu": "7", "degree": 7, "alteration": "natural"},
-      {"semitones_from_tonic": 12, "staff_pitch": ["C (next octave)"], "jianpu": "1", "degree": 1, "alteration": "natural", "octave_change": 1}
+      {
+        "semitones_from_tonic": 0,
+        "staff_pitch": [
+          "C"
+        ],
+        "jianpu": "1",
+        "degree": 1,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 1,
+        "staff_pitch": [
+          "C#",
+          "Db"
+        ],
+        "jianpu": "#1",
+        "degree": 1,
+        "alteration": "sharp",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 2,
+        "staff_pitch": [
+          "D"
+        ],
+        "jianpu": "2",
+        "degree": 2,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 3,
+        "staff_pitch": [
+          "D#",
+          "Eb"
+        ],
+        "jianpu": "b3",
+        "degree": 3,
+        "alteration": "flat",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 4,
+        "staff_pitch": [
+          "E"
+        ],
+        "jianpu": "3",
+        "degree": 3,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 5,
+        "staff_pitch": [
+          "F"
+        ],
+        "jianpu": "4",
+        "degree": 4,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 6,
+        "staff_pitch": [
+          "F#",
+          "Gb"
+        ],
+        "jianpu": "#4",
+        "degree": 4,
+        "alteration": "sharp",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 7,
+        "staff_pitch": [
+          "G"
+        ],
+        "jianpu": "5",
+        "degree": 5,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 8,
+        "staff_pitch": [
+          "G#",
+          "Ab"
+        ],
+        "jianpu": "b6",
+        "degree": 6,
+        "alteration": "flat",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 9,
+        "staff_pitch": [
+          "A"
+        ],
+        "jianpu": "6",
+        "degree": 6,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 10,
+        "staff_pitch": [
+          "A#",
+          "Bb"
+        ],
+        "jianpu": "b7",
+        "degree": 7,
+        "alteration": "flat",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 11,
+        "staff_pitch": [
+          "B"
+        ],
+        "jianpu": "7",
+        "degree": 7,
+        "alteration": "natural",
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      },
+      {
+        "semitones_from_tonic": 12,
+        "staff_pitch": [
+          "C (next octave)"
+        ],
+        "jianpu": "1",
+        "degree": 1,
+        "alteration": "natural",
+        "octave_change": 1,
+        "status": "C-major reference example only; apply active key-signature rules for other keys"
+      }
     ],
     "octave_notation": {
-      "reference_octave": 4,
-      "same_octave": "No octave dot",
+      "reference_octave": "Compare the written pitch octave with the Jianpu register.",
       "one_octave_higher": "One dot above the Jianpu numeral",
-      "two_octaves_higher": "Two dots above the Jianpu numeral",
       "one_octave_lower": "One dot below the Jianpu numeral",
-      "two_octaves_lower": "Two dots below the Jianpu numeral",
-      "status": "provisional_standard_convention_pending_owner_confirmation"
+      "multiple_octaves": "Stack dots for each additional octave",
+      "status": "owner_supplied_rule"
     },
     "extrapolation": {
       "enabled": true,
       "method": "Repeat the 12-semitone chromatic mapping in every octave; adjust octave dots according to the pitch octave relative to reference_octave.",
       "examples": [
-        {"staff_pitch": "C4", "jianpu_text": "1"},
-        {"staff_pitch": "C#4", "jianpu_text": "#1"},
-        {"staff_pitch": "D4", "jianpu_text": "2"},
-        {"staff_pitch": "C5", "jianpu_text": "1 with one dot above"},
-        {"staff_pitch": "C6", "jianpu_text": "1 with two dots above"},
-        {"staff_pitch": "C3", "jianpu_text": "1 with one dot below"}
+        {
+          "staff_pitch": "C4",
+          "jianpu_text": "1"
+        },
+        {
+          "staff_pitch": "C#4",
+          "jianpu_text": "#1"
+        },
+        {
+          "staff_pitch": "D4",
+          "jianpu_text": "2"
+        },
+        {
+          "staff_pitch": "C5",
+          "jianpu_text": "1 with one dot above"
+        },
+        {
+          "staff_pitch": "C6",
+          "jianpu_text": "1 with two dots above"
+        },
+        {
+          "staff_pitch": "C3",
+          "jianpu_text": "1 with one dot below"
+        }
       ]
+    },
+    "key_signature_mapping": {
+      "major_key": "The root of the identified major key is Jianpu 1; continue diatonically through scale degrees 2-7.",
+      "minor_key": "Use the relative major key signature. The minor tonic is Jianpu degree 6.",
+      "examples": [
+        {
+          "key": "G major",
+          "mapping": {
+            "1": "G",
+            "2": "A",
+            "3": "B",
+            "4": "C",
+            "5": "D",
+            "6": "E",
+            "7": "F#"
+          }
+        },
+        {
+          "key": "A minor",
+          "relative_major": "C major",
+          "mapping": {
+            "1": "C",
+            "2": "D",
+            "3": "E",
+            "4": "F",
+            "5": "G",
+            "6": "A",
+            "7": "B"
+          }
+        }
+      ],
+      "accidental_rule": "For notes altered outside the key signature, place ♯ or ♭ before the Jianpu degree number.",
+      "not_specified_yet": [
+        "How to choose enharmonic spelling when multiple spellings are possible",
+        "Natural sign handling and accidental carry-through within a measure",
+        "Key signature detection for OMR"
+      ]
+    },
+    "pitch_degree_method": "Map each written pitch to its scale degree under the active key signature. Use a prefixed sharp or flat for chromatic alterations outside the key.",
+    "rhythm_and_rests": {
+      "beat_reference": "Quarter note = 1 beat",
+      "quarter_note": {
+        "duration_beats": 1,
+        "notation": "plain numeral"
+      },
+      "longer_notes": {
+        "rule": "Append one dash for each additional beat beyond the first.",
+        "examples": [
+          {
+            "duration_beats": 1,
+            "notation": "5"
+          },
+          {
+            "duration_beats": 2,
+            "notation": "5 -"
+          },
+          {
+            "duration_beats": 4,
+            "notation": "5 - - -"
+          }
+        ]
+      },
+      "shorter_notes": {
+        "rule": "Each horizontal underline halves the duration.",
+        "examples": [
+          {
+            "duration_name": "eighth note",
+            "duration_fraction_of_quarter": 0.5,
+            "notation": "one underline below numeral"
+          },
+          {
+            "duration_name": "sixteenth note",
+            "duration_fraction_of_quarter": 0.25,
+            "notation": "two underlines below numeral"
+          }
+        ]
+      },
+      "dotted_notes": {
+        "rule": "A dot after the numeral lengthens the note by half its original duration.",
+        "examples": [
+          {
+            "notation": "5.",
+            "meaning": "dotted version of the note 5"
+          }
+        ]
+      },
+      "rests": {
+        "symbol": "0",
+        "rule": "Use 0 with the same duration dashes or underlines as the corresponding note duration.",
+        "examples": [
+          {
+            "duration_beats": 1,
+            "notation": "0"
+          },
+          {
+            "duration_beats": 2,
+            "notation": "0 -"
+          },
+          {
+            "duration_fraction_of_quarter": 0.5,
+            "notation": "0 with one underline"
+          },
+          {
+            "duration_fraction_of_quarter": 0.25,
+            "notation": "0 with two underlines"
+          }
+        ]
+      },
+      "notation_separation": "Octave dots are placed above or below the numeral; rhythm dots are placed after the numeral. Their positions must remain visually distinct."
     }
   },
   "not_yet_defined": [
-    "Treble, bass, alto, and tenor clef staff-position decoding",
-    "Key signature detection and tonic selection for keys other than C major",
-    "Minor keys and non-major modes",
-    "Accidental scope and cancellation rules within a measure",
-    "Rhythm, note duration, rests, ties, beams, tuplets, and dots",
-    "Chords and multiple simultaneous voices",
-    "Exact visual placement and typography of octave dots in exported documents"
+    "How to determine the key when a piece modulates or has an ambiguous key signature",
+    "Accidental carry-through and cancellation rules within a measure",
+    "Natural sign behavior",
+    "Tuplets, ties, slurs, beams, grace notes, and compound meter",
+    "How dotted notes interact with octave dots in final typography",
+    "Exact notation spacing and placement in exported PDF/image",
+    "Clef and staff-position decoding for OMR",
+    "Chord and simultaneous-voice handling"
   ],
   "validation": {
     "reference_sequence_transcribed": true,
-    "extrapolation_logic_added": true,
+    "owner_supplied_key_signature_rules_added": true,
+    "owner_supplied_rhythm_and_rest_rules_added": true,
     "owner_approved": false,
-    "notes": "The 12-semitone mapping follows the supplied image. Octave extrapolation is a systematic extension; confirm the dot convention and whether this mapping is intended for movable-do/tonic-relative Jianpu."
+    "notes": "The key-signature, relative-major/minor, accidental, octave, rhythm, and rest rules in this version are transcribed from the owner's written instructions. The earlier chromatic C-major image remains a reference example, not a universal mapping for every key."
   }
 }
