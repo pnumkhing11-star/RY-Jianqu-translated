@@ -146,7 +146,7 @@ export function convertToJianpu(events, key = "C") {
       const group = [];
       const groupId = event.beamGroup;
       while (i < converted.length && converted[i].beamGroup === groupId) group.push(converted[i++]);
-      const text = group.map(item => (item.displayNumeral ?? item.numeral).replace(/(\d)/g, "$1" + "\u0332".repeat(item.rhythm.underlines)) + "-".repeat(item.rhythm.dashes) + (item.rhythm.dotted ? "." : "")).join("");
+      const text = group.map(item => item.displayNumeral ?? item.numeral).join("");
       chunks.push({ type: "beam", text, notes: group });
       continue;
     }
