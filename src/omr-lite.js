@@ -85,14 +85,19 @@ function pitchAtStep(stepFromBottom, key) {
   return letter+(alter===1?"#":alter===-1?"b":"")+octave;
 }
 function ellipseInk(binary,width,height,cx,cy,rx,ry) {
-  let inside=0,total=0;
+  let filled=0,filledTotal=0,ringInk=0,ringTotal=0;
   const x0=Math.max(0,Math.floor(cx-rx)), x1=Math.min(width-1,Math.ceil(cx+rx));
   const y0=Math.max(0,Math.floor(cy-ry)), y1=Math.min(height-1,Math.ceil(cy+ry));
   for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) {
-    const dx=(x-cx)/rx, dy=(y-cy)/ry;
-    if(dx*dx+dy*dy<=1) { total++; if(binary[y*width+x]) inside++; }
+    const dx=(x-cx)/rx, dy=(y-cy)/ry, r=dx*dx+dy*dy;
+    if(r<=1) {
+      if(r<=.42) { filledTotal++; if(binary[y*width+x]) filled++; }
+      else { ringTotal++; if(binary[y*width+x]) ringInk++; }
+    }
   }
-  return total?inside/total:0;
+  const fillRatio=filledTotal?filled/filledTotal:0;
+  const ringRatio=ringTotal?ringInk/ringTotal:0;
+  return Math.max(fillRatio,ringRatio*1.25);
 }
 function detectHeads(binary,width,height,system,key) {
   const [top,,,,bottom]=system.lines;
@@ -107,7 +112,7 @@ function detectHeads(binary,width,height,system,key) {
     if(Math.abs(snappedY-y)>spacing*.18) continue;
     for(let x=left+spacing*.45;x<right-spacing*.45;x+=Math.max(2,spacing*.22)) {
       const score=ellipseInk(binary,width,height,x,snappedY,spacing*.48,spacing*.31);
-      if(score>=.48) candidates.push({x,y:snappedY,step,score,pitch:pitchAtStep(step,key)});
+      if(score>=.38) candidates.push({x,y:snappedY,step,score,pitch:pitchAtStep(step,key)});
     }
   }
   candidates.sort((a,b)=>b.score-a.score);
@@ -119,7 +124,7 @@ function detectHeads(binary,width,height,system,key) {
   selected.sort((a,b)=>a.x-b.x);
   return selected.map((c,i)=>({
     id:i+1, pitch:c.pitch, durationBeats:1, sourceX:c.x, sourceY:c.y,
-    confidence:Math.min(.99,Math.max(.15,(c.score-.35)*1.5)),
+    confidence:Math.min(.95,Math.max(.15,(c.score-.25)*1.1)),
     review:true, staffStep:c.step
   }));
 }
