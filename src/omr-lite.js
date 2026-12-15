@@ -181,25 +181,30 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
   // These are not noteheads. Estimate the end of that notation header from the
   // leftmost tall, narrow symbol (normally the treble clef), then ignore all
   // note candidates until several staff spaces to its right.
+  // Treat the complete left-hand notation header as a protected zone:
+  // clef, key signature, time signature and nearby engraving marks are not notes.
+  // Use the right edge of all substantial header components, not just one
+  // guessed clef component (clefs are often split into several connected pieces).
   const headerSymbols=components.filter(c =>
-    c.minY<=bottom+spacing*.25 &&
-    c.maxY>=top-spacing*.25 &&
-    c.height>=spacing*1.35 &&
-    c.height<=spacing*4.8 &&
-    c.width<=spacing*2.4 &&
-    c.minX<width*.32
+    c.minX<width*.28 &&
+    c.minY<=bottom+spacing*.45 &&
+    c.maxY>=top-spacing*.45 &&
+    (c.height>=spacing*.65 || c.width>=spacing*.65) &&
+    c.area>=Math.max(4,spacing*spacing*.025)
   );
-  const clefLike=headerSymbols.sort((a,b)=>a.minX-b.minX)[0];
-  const notationStartX=clefLike
-    ? clefLike.maxX+spacing*8
-    : width*.18;
+  const headerRightEdge=headerSymbols.reduce((right,c)=>Math.max(right,c.maxX),0);
+  const notationStartX=headerSymbols.length
+    ? headerRightEdge+spacing*1.25
+    : width*.22;
   const candidates=[];
   // Only inspect connected ink objects whose dimensions are plausible for a printed notehead.
   // (possibly joined to a stem). This avoids sliding a note-shaped window over every page pixel.
   for(const component of components) {
     if(component.area<Math.max(5,spacing*spacing*.035) || component.area>spacing*spacing*2.4) continue;
-    if(component.width<spacing*.38 || component.width>spacing*1.65) continue;
-    if(component.height<spacing*.28 || component.height>spacing*2.9) continue;
+    if(component.width<spacing*.42 || component.width>spacing*1.55) continue;
+    if(component.height<spacing*.28 || component.height>spacing*2.65) continue;
+    // Accidentals and clef fragments are generally tall/narrow, unlike oval noteheads.
+    if(component.width/component.height<.30) continue;
     if(component.minY>bottom+spacing*1.8 || component.maxY<top-spacing*1.8) continue;
     // Never label clef/key/time-signature artwork as noteheads.
     if(component.centerX<notationStartX) continue;
