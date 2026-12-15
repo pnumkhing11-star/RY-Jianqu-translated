@@ -368,8 +368,9 @@
             "B",
             "D"
           ],
-          "jianpu_example": "(572)",
-          "note": "Illustrative only; actual numbers depend on the active original-key mapping."
+          "jianpu_example": "(135)",
+          "key_context": "G major",
+          "note": "Illustration only: G=1, B=3, D=5 in G major."
         },
         "status": "owner_supplied"
       }
