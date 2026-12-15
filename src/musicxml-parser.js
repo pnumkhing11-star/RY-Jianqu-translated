@@ -146,7 +146,7 @@ export function parseMusicXML(xmlText) {
   if (root.localName==="score-timewise") throw new Error("ขณะนี้รองรับ MusicXML แบบ score-partwise เท่านั้น");
   const parts=children(root,"part");
   if (!parts.length) throw new Error("ไม่พบข้อมูล part ใน MusicXML");
-  const firstAttributes=parts[0].querySelector("attributes key");
+  const firstKey=parts[0].querySelector("attributes > key");
   let initialKey=null;
   if (firstAttributes) {
     const keyNode=firstAttributes.parentElement;
@@ -156,13 +156,13 @@ export function parseMusicXML(xmlText) {
     if (tonic) initialKey={tonic,mode,label:tonic+(mode==="minor"?"m":""),fifths};
   }
   if (!initialKey) {
-    const fifths=Number(value(firstAttributes?.parentElement || root,"fifths","0"));
+    const fifths=0;
     const tonic=FIFTHS_MAJOR.get(fifths) || "C";
     initialKey={tonic,mode:"major",label:tonic,fifths};
   }
   const warnings=[];
   const events=parts.flatMap((part,index)=>parsePart(part,initialKey,warnings,index));
-  events.sort((a,b)=>a.measure-b.measure || a.onset-b.onset || a.sourcePart-b.sourcePart || a.sourceOrder-b.sourceOrder);
+  events.sort((a,b)=>a.sourcePart-b.sourcePart || String(a.voice).localeCompare(String(b.voice)) || a.measure-b.measure || a.onset-b.onset || a.sourceOrder-b.sourceOrder);
   return {
     title: value(child(root,"work") || root,"work-title") || value(child(root,"movement-title") || root,"movement-title") || "Untitled score",
     initialKey: initialKey.label,
