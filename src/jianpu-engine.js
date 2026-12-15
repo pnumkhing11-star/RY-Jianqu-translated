@@ -100,13 +100,20 @@ function rhythmFor(durationBeats = 1) {
     : { dashes: 0, underlines: 0, dotted: false, supported: false, originalDurationBeats: durationBeats };
 }
 
+function formatDisplayNumeral(note) {
+  if (note.rest) return "0";
+  const octaveAbove = "\u0307".repeat(note.octaveDotsAbove || 0);
+  const octaveBelow = "\u0323".repeat(note.octaveDotsBelow || 0);
+  return (note.accidental || "") + String(note.degree) + octaveAbove + octaveBelow;
+}
+
 function convertEvent(event, referencePc) {
   if (event.rest) {
     const rhythm = rhythmFor(event.durationBeats ?? 1);
-    return { ...event, degree: 0, accidental: "", numeral: "0", octaveDotsAbove: 0, octaveDotsBelow: 0, rhythm };
+    return { ...event, degree: 0, accidental: "", numeral: "0", displayNumeral: "0", octaveDotsAbove: 0, octaveDotsBelow: 0, rhythm };
   }
   const converted = pitchToDegree(event.pitch, referencePc);
-  return { ...event, ...converted, numeral: String(converted.degree), displayNumeral: (converted.accidental || "") + String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };
+  const result = { ...event, ...converted, numeral: String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };\n  result.displayNumeral = formatDisplayNumeral(result);\n  return result;
 }
 
 /**
@@ -143,7 +150,7 @@ export function convertToJianpu(events, key = "C") {
     }
     const rhythm = event.rhythm;
     if (!rhythm.supported) warnings.push(`ยังไม่รองรับค่าจังหวะ ${event.durationBeats} beats ของโน้ต ${event.pitch || "พัก"}`);
-    chunks.push({ type: event.rest ? "rest" : "note", text: (event.displayNumeral ?? event.numeral) + "-".repeat(rhythm.dashes) + (rhythm.dotted ? "." : ""), notes: [event] });
+    chunks.push({ type: event.rest ? "rest" : "note", text: (event.displayNumeral ?? event.numeral).replace(/(\\d)/g, "$1" + "\\u0332".repeat(rhythm.underlines)) + "-".repeat(rhythm.dashes) + (rhythm.dotted ? "." : ""), notes: [event] });
     i++;
   }
 
