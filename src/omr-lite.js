@@ -11,6 +11,7 @@ const NATURAL_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 const FIFTHS = { C:0, G:1, D:2, A:3, E:4, B:5, "F#":6, "C#":7, F:-1, Bb:-2, Eb:-3, Ab:-4, Db:-5, Gb:-6, Cb:-7 };
 const SHARP_ORDER = ["F","C","G","D","A","E","B"];
 const FLAT_ORDER = ["B","E","A","D","G","C","F"];
+const MINOR_RELATIVE = { Am:"C", Em:"G", Bm:"D", "F#m":"A", "C#m":"E", "G#m":"B", "D#m":"F#", "A#m":"C#", Dm:"F", Gm:"Bb", Cm:"Eb", Fm:"Ab", Bbm:"Db", Ebm:"Gb", Abm:"Cb" };
 
 function grayscale(imageData) {
   const { data, width, height } = imageData;
@@ -69,7 +70,8 @@ function findStaffLines(binary, width, height) {
   return systems;
 }
 function signatureAlter(key, letter) {
-  const clean=String(key||"C").replace(/m$/i,"");
+  const raw=String(key||"C");
+  const clean=MINOR_RELATIVE[raw] || raw.replace(/m$/i,"");
   const fifths=FIFTHS[clean] ?? 0;
   if (fifths>0) return SHARP_ORDER.slice(0,fifths).includes(letter)?1:0;
   if (fifths<0) return FLAT_ORDER.slice(0,-fifths).includes(letter)?-1:0;
@@ -78,7 +80,7 @@ function signatureAlter(key, letter) {
 function pitchAtStep(stepFromBottom, key) {
   const absoluteIndex=stepFromBottom;
   const letter=LETTERS[((absoluteIndex%7)+7)%7];
-  const octave=4+Math.floor(absoluteIndex/7);
+  const octave=4+Math.floor((absoluteIndex+2)/7);
   const alter=signatureAlter(key,letter);
   return letter+(alter===1?"#":alter===-1?"b":"")+octave;
 }
@@ -111,7 +113,7 @@ function detectHeads(binary,width,height,system,key) {
   candidates.sort((a,b)=>b.score-a.score);
   const selected=[];
   for(const c of candidates) {
-    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*.8 && Math.abs(s.y-c.y)<spacing*.48)) continue;
+    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*.45 && Math.abs(s.y-c.y)<spacing*.32)) continue;
     selected.push(c);
   }
   selected.sort((a,b)=>a.x-b.x);
