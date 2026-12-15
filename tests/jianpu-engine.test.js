@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { convertToJianpu } from "../src/jianpu-engine.js";
+
+test("C major diatonic mapping", () => {
+  const result = convertToJianpu(["C4","D4","E4","F4","G4","A4","B4"].map(pitch => ({pitch})), "C");
+  assert.equal(result.text, "1 2 3 4 5 6 7");
+});
+test("G major maps G to 1 and F sharp to 7", () => {
+  const result = convertToJianpu([{pitch:"G4"},{pitch:"A4"},{pitch:"F#4"}], "G");
+  assert.equal(result.text, "1 2 7");
+});
+test("minor key uses relative major mapping", () => {
+  const result = convertToJianpu([{pitch:"C4"},{pitch:"A4"},{pitch:"B4"}], "Am");
+  assert.equal(result.text, "1 6 7");
+});
+test("octave dots are exposed as separate layout metadata", () => {
+  const result = convertToJianpu([{pitch:"C3"},{pitch:"C4"},{pitch:"C5"}], "C");
+  assert.deepEqual(result.notes.map(n => [n.octaveDotsBelow,n.octaveDotsAbove]), [[1,0],[0,0],[0,1]]);
+});
+test("beam groups concatenate numerals without rhythm marks", () => {
+  const result = convertToJianpu([
+    {pitch:"C4",durationBeats:0.25,beamGroup:"a"},
+    {pitch:"C4",durationBeats:0.25,beamGroup:"a"},
+    {pitch:"F4",durationBeats:1}
+  ], "C");
+  assert.equal(result.text, "11 4");
+});
+test("chords are parenthesized", () => {
+  const result = convertToJianpu([
+    {pitch:"C4",chordGroup:"c"},{pitch:"E4",chordGroup:"c"},{pitch:"G4",chordGroup:"c"}
+  ], "C");
+  assert.equal(result.text, "(135)");
+});
+test("rests and dotted durations", () => {
+  const result = convertToJianpu([{rest:true,durationBeats:1.5},{pitch:"G4",durationBeats:0.5}], "C");
+  assert.equal(result.text, "0. 5");
+  assert.equal(result.notes[1].rhythm.underlines, 1);
+});
+test("invalid pitch reports a readable error", () => {
+  assert.throws(() => convertToJianpu([{pitch:"H4"}], "C"), /ระดับเสียงไม่ถูกต้อง/);
+});
