@@ -14,7 +14,9 @@
 - Printed, high-contrast image scores.
 - One selected staff system at a time.
 - Treble clef assumption.
-- Basic filled and hollow notehead candidates on staff lines and spaces.\n- Preliminary whole/half/quarter duration guesses from notehead fill and stem presence.\n- Basic single-beam grouping for adjacent notes when a continuous beam is detected.
+- Basic filled and hollow notehead candidates on staff lines and spaces.
+- Preliminary whole/half/quarter duration guesses from notehead fill and stem presence.
+- Basic single-beam grouping for adjacent notes when a continuous beam is detected.
 - User-selected major/minor key signature.
 - Manual correction of pitch and duration.
 
