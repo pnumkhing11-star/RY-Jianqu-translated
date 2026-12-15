@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RY Jianqu · Browser Smoke Test</title>
+<style>
+:root{color-scheme:dark;--bg:#111426;--panel:#1b2037;--ink:#f4f0e8;--muted:#b9b5c7;--rose:#d88b9b;--gold:#d8bd83;--line:#3a405b}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;padding:28px}
+main{max-width:760px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pass{color:#8fd3a8}.fail{color:#ff9a9a}pre{white-space:pre-wrap;color:var(--gold)}
+a{color:var(--rose)}
+</style>
+</head>
+<body>
+<main>
+<h1>RY Jianqu · ทดสอบ MusicXML</h1>
+<section>
+<p id="status">กำลังโหลดไฟล์ตัวอย่างและทดสอบ…</p>
+<div id="details"></div>
+<p><a href="../index.html">กลับหน้าเว็บหลัก</a></p>
+</section>
+</main>
+<script type="module">
+import { parseMusicXML } from "../src/musicxml-parser.js";
+import { convertToJianpu } from "../src/jianpu-engine.js";
+
+const status=document.getElementById("status");
+const details=document.getElementById("details");
+try {
+  const response=await fetch("../examples/g-major.musicxml");
+  if(!response.ok) throw new Error("โหลด fixture ไม่สำเร็จ");
+  const parsed=parseMusicXML(await response.text());
+  const result=convertToJianpu(parsed.events,parsed.initialKey);
+  const expected="12 3 7";
+  const checks=[
+    ["อ่านคีย์เริ่มต้น G",parsed.initialKey==="G",parsed.initialKey],
+    ["อ่านโน้ตได้ 4 ตัว",parsed.events.length===4,String(parsed.events.length)],
+    ["รวมเขบ็ตเป็นเลขติดกัน",result.text===expected,result.text]
+  ];
+  const passed=checks.filter(x=>x[1]).length;
+  status.textContent="ผลทดสอบ: "+passed+"/"+checks.length+" ผ่าน";
+  status.className=passed===checks.length?"pass":"fail";
+  for(const [label,ok,actual] of checks){
+    const row=document.createElement("p");
+    row.className=ok?"pass":"fail";
+    row.textContent=(ok?"PASS · ":"FAIL · ")+label+" (ผล: "+actual+")";
+    details.append(row);
+  }
+  const output=document.createElement("pre");
+  output.textContent="Jianpu: "+result.text;
+  details.append(output);
+} catch(error) {
+  status.textContent="ทดสอบไม่สำเร็จ: "+error.message;
+  status.className="fail";
+}
+</script>
+</body>
+</html>
