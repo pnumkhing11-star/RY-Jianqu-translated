@@ -44,9 +44,9 @@ function applyAlter(step, octave, alter) {
   const n=naturalPitch(step,alter,octave);
   return n;
 }
-function keyAlterFor(keyLabel, step) {
-  const label=keyLabel.replace(/m$/,"");
-  return (KEY_ALTERS[label] || {})[step] || 0;
+function keyAlterFor(key, step) {
+  const signatureTonic=FIFTHS_MAJOR.get(key.fifths) || key.tonic;
+  return (KEY_ALTERS[signatureTonic] || {})[step] || 0;
 }
 function parsePart(part, initialKey, warnings, partIndex) {
   const events=[];
@@ -55,6 +55,7 @@ function parsePart(part, initialKey, warnings, partIndex) {
   for (const measure of children(part,"measure")) {
     measureNo++;
     accidentalState=new Map();
+    activeBeams.clear();
     const attributesList=children(measure,"attributes");
     for (const attributes of attributesList) {
       divisions=Number(value(attributes,"divisions",String(divisions))) || divisions;
@@ -70,7 +71,11 @@ function parsePart(part, initialKey, warnings, partIndex) {
       if (item.localName!=="note") continue;
       const voice=value(item,"voice","1");
       const staff=value(item,"staff","1");
-      const duration=Number(value(item,"duration","0"))/divisions;
+      const rawDuration=Number(value(item,"duration","0"))/divisions;
+      const grace=Boolean(child(item,"grace"));
+      const duration=rawDuration>0?rawDuration:(grace?0.5:0);
+      if (grace && rawDuration<=0) warnings.push("พบ grace note ในห้อง "+measureNo+" จึงใช้ค่าความยาวชั่วคราว 0.5 beat");
+      if (duration<=0) { warnings.push("ข้ามโน้ตที่ไม่มี duration ในห้อง "+measureNo); continue; }
       const isChord=Boolean(child(item,"chord"));
       const isRest=Boolean(child(item,"rest"));
       const onset=isChord && previousByVoice.has(voice) ? previousByVoice.get(voice).onset : cursor;
@@ -89,7 +94,7 @@ function parsePart(part, initialKey, warnings, partIndex) {
       } else {
         activeBeams.delete(voice);
       }
-      let event={durationBeats:duration,voice,staff,measure:measureNo,onset,sourcePart:partIndex,sourceOrder:events.length,beamGroup,sourceX:null};
+      let event={durationBeats:duration,voice,staff,measure:measureNo,onset,sourcePart:partIndex,sourceOrder:events.length,beamGroup,sourceX:null,grace};
       if (isRest) {
         event.rest=true;
       } else {
@@ -148,8 +153,8 @@ export function parseMusicXML(xmlText) {
   if (!parts.length) throw new Error("ไม่พบข้อมูล part ใน MusicXML");
   const firstKey=parts[0].querySelector("attributes > key");
   let initialKey=null;
-  if (firstAttributes) {
-    const keyNode=firstAttributes.parentElement;
+  if (firstKey) {
+    const keyNode=firstKey;
     const fifths=Number(value(keyNode,"fifths","0"));
     const mode=(value(keyNode,"mode","major")||"major").toLowerCase();
     const tonic=(mode==="minor"?FIFTHS_MINOR:FIFTHS_MAJOR).get(fifths);
