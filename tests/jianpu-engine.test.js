@@ -113,3 +113,18 @@ test("octave dots follow the tonic register rather than the absolute C octave", 
   );
   assert.equal(dMajor.text, "1 7 1\u0307 6");
 });
+
+test("G major opening reference converts G5 F#5 E5 D5 to 1-dot 7 6 5", () => {
+  const result = convertToJianpu(
+    ["G5","F#5","E5","D5"].map(pitch => ({pitch})),
+    "G"
+  );
+  assert.equal(result.text, "1\\u0307 7 6 5");
+});
+
+test("G major treble-staff positions for the opening reference are G5 F#5 E5 D5", async () => {
+  const { staffStepToPitch } = await import("../src/omr-lite.js");
+  const pitches = [9,8,7,6].map(step => staffStepToPitch(step,"G"));
+  assert.deepEqual(pitches, ["G5","F#5","E5","D5"]);
+  assert.equal(convertToJianpu(pitches.map(pitch => ({pitch})), "G").text, "1\\u0307 7 6 5");
+});
