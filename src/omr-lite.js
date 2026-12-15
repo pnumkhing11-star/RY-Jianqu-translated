@@ -113,7 +113,7 @@ function detectHeads(binary,width,height,system,key) {
   candidates.sort((a,b)=>b.score-a.score);
   const selected=[];
   for(const c of candidates) {
-    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*.45 && Math.abs(s.y-c.y)<spacing*.32)) continue;
+    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*.82 && Math.abs(s.y-c.y)<spacing*.32)) continue;
     selected.push(c);
   }
   selected.sort((a,b)=>a.x-b.x);
