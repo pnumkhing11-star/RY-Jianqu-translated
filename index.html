@@ -231,6 +231,8 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const keyLabel=document.createElement('label'); keyLabel.textContent='คีย์เพลง (เลือกเองเพื่อใช้กับเครื่องหมายประจำคีย์)';
     const key=document.createElement('select'); key.className='omr-key';
     ['C','G','D','A','E','B','F#','C#','F','Bb','Eb','Ab','Db','Gb','Am','Em','Bm','F#m','C#m','Dm','Gm','Cm'].forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;key.append(o)});
+    const staffLabel=document.createElement('label');staffLabel.textContent='เลือกชุดบรรทัดที่ต้องการอ่าน';
+    const staffSelect=document.createElement('select');staffSelect.className='omr-key';
     const run=document.createElement('button'); run.type='button';run.textContent='วิเคราะห์ภาพอีกครั้ง';
     const summary=document.createElement('p');summary.className='meta';
     const addRow=document.createElement('div');addRow.className='file-row';
@@ -247,6 +249,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const out=document.createElement('div');out.className='omr-output';
     const warning=document.createElement('div');warning.className='meta';
     const download=document.createElement('button');download.type='button';download.textContent='ดาวน์โหลด Jianpu .txt';
+    let knownSystemCount=0;
     function updateOutput() {
       try { out.textContent=convertToJianpu(currentOcrEvents,key.value).text || 'ไม่พบหัวโน้ต'; }
       catch(e) { out.textContent='ตรวจข้อมูลโน้ต: '+e.message; }
@@ -268,7 +271,12 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     }
     function analyze() {
       try {
-        const result=analyzeScoreImage(img,{key:key.value});
+        const result=analyzeScoreImage(img,{key:key.value,systemIndex:Number(staffSelect.value||0)});
+        if(result.systems.length!==knownSystemCount){
+          knownSystemCount=result.systems.length;staffSelect.replaceChildren();
+          result.systems.forEach((system,index)=>{const option=document.createElement('option');option.value=index;option.textContent='ชุดบรรทัด '+(index+1)+' · ระยะห่าง '+system.spacing.toFixed(1)+' px';staffSelect.append(option)});
+          staffSelect.disabled=result.systems.length<2;
+        }
         currentOcrEvents=result.events;
         drawOverlay();
         summary.textContent='พบบรรทัด '+result.systems.length+' ชุด · ตรวจพบหัวโน้ต '+result.events.length+' จุด';
@@ -278,13 +286,14 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       } catch(e) { status.textContent='OMR ไม่สำเร็จ: '+e.message; }
     }
     key.addEventListener('change',analyze);
+    staffSelect.addEventListener('change',analyze);
     run.addEventListener('click',analyze);
     download.addEventListener('click',()=>{
       const text=convertToJianpu(currentOcrEvents,key.value).text;
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
     });
-    box.append(title,intro,keyLabel,key,run,summary,addRow,grid,out,warning,download);
+    box.append(title,intro,keyLabel,key,staffLabel,staffSelect,run,summary,addRow,grid,out,warning,download);
     omrEditor.append(box);
     analyze();
   }
