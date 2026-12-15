@@ -29,11 +29,13 @@
 - `index.html` — หน้าเว็บและส่วนติดต่อผู้ใช้
 - `data/jianpu-rules.json` — ฐานข้อมูลกฎ Jianpu
 - `src/jianpu-engine.js` — โปรแกรมแปลงข้อมูลระดับเสียงเป็น Jianpu
-- `src/musicxml-parser.js` — อ่านไฟล์ MusicXML แบบ score-partwise ในเบราว์เซอร์\n- `src/omr-lite.js` — OMR ต้นแบบสำหรับภาพโน้ตพิมพ์ชัด ใช้ตรวจหาบรรทัดและตำแหน่งหัวโน้ต
+- `src/musicxml-parser.js` — อ่านไฟล์ MusicXML แบบ score-partwise ในเบราว์เซอร์
+- `src/omr-lite.js` — OMR ต้นแบบสำหรับภาพโน้ตพิมพ์ชัด ใช้ตรวจหาบรรทัดและตำแหน่งหัวโน้ต
 - `tests/jianpu-engine.test.js` — ชุดทดสอบ Conversion Engine
 - `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
 - `examples/g-major.musicxml` — ไฟล์ตัวอย่างสำหรับทดสอบ
-- `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา\n- `docs/OMR_LITE.md` — ขอบเขตและข้อจำกัดของ OMR รุ่นทดลอง
+- `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา
+- `docs/OMR_LITE.md` — ขอบเขตและข้อจำกัดของ OMR รุ่นทดลอง
 - `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer
 - `docs/LOCAL_USE.md` — เปิดเว็บแบบส่วนตัวในเครือข่ายท้องถิ่นโดยไม่ใช้ hosting
 
@@ -42,7 +44,8 @@
 1. สำหรับการใช้ส่วนตัว ให้เปิดผ่าน local web server ตาม `docs/LOCAL_USE.md` แทนการเผยแพร่ผ่าน GitHub Pages
 2. เลือกไฟล์ `.musicxml` หรือ `.xml`
 3. ตรวจผล Jianpu ที่แสดงแยกตาม Part, Staff และ Voice
-4. ดาวน์โหลดผลเป็น `.txt`\n5. เปิด `tests/musicxml-smoke.html` ผ่าน static web server เพื่อตรวจ smoke test ว่าตัวอย่าง G major ได้ผล `12 3 7`
+4. ดาวน์โหลดผลเป็น `.txt`
+5. เปิด `tests/musicxml-smoke.html` ผ่าน static web server เพื่อตรวจ smoke test ว่าตัวอย่าง G major ได้ผล `12 3 7`
 
 ไฟล์ `examples/g-major.musicxml` ควรให้ผลลัพธ์เมโลดี้เป็น `12 3 7` ตามกฎเขบ็ตที่เจ้าของโปรเจกต์ยืนยัน
 
