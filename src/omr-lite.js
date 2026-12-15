@@ -155,19 +155,27 @@ function detectHeads(binary,width,height,system,key) {
   const candidates=[];
   const left=Math.floor(width*.04), right=Math.ceil(width*.97);
   // Evaluate notehead-shaped windows at every diatonic staff position.
-  for(let y=top-spacing*.55;y<=bottom+spacing*.55;y+=Math.max(1,spacing*.18)) {
+  // Include nearby ledger-line notes, but never scan arbitrary page pixels.
+  for(let y=top-spacing*1.65;y<=bottom+spacing*1.65;y+=Math.max(1,spacing*.16)) {
     const step=Math.round((bottom-y)/half);
     const snappedY=bottom-step*half;
     if(Math.abs(snappedY-y)>spacing*.18) continue;
     for(let x=left+spacing*.45;x<right-spacing*.45;x+=Math.max(2,spacing*.22)) {
       const score=ellipseInk(binary,width,height,x,snappedY,spacing*.48,spacing*.31);
-      if(score>=.38) candidates.push({x,y:snappedY,step,score,pitch:pitchAtStep(step,key),fill:centerFillRatio(binary,width,height,x,snappedY,spacing*.48,spacing*.31)});
+      const fill=centerFillRatio(binary,width,height,x,snappedY,spacing*.48,spacing*.31);
+      // First-pass OMR is intentionally conservative: reject thin text, stems,
+      // barlines and random ink that do not contain a dense notehead centre.
+      if(score>=.52 && fill>=.48) candidates.push({
+        x,y:snappedY,step,score,fill,pitch:pitchAtStep(step,key)
+      });
     }
   }
   candidates.sort((a,b)=>b.score-a.score);
   const selected=[];
   for(const c of candidates) {
-    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*.82 && Math.abs(s.y-c.y)<spacing*.32)) continue;
+    // One physical notehead may trigger several overlapping scan windows.
+    // Keep only the strongest local candidate around each head.
+    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*1.15 && Math.abs(s.y-c.y)<spacing*.52)) continue;
     selected.push(c);
   }
   selected.sort((a,b)=>a.x-b.x);
