@@ -113,7 +113,8 @@ function convertEvent(event, referencePc) {
     return { ...event, degree: 0, accidental: "", numeral: "0", displayNumeral: "0", octaveDotsAbove: 0, octaveDotsBelow: 0, rhythm };
   }
   const converted = pitchToDegree(event.pitch, referencePc);
-  const result = { ...event, ...converted, numeral: String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };\n  result.displayNumeral = formatDisplayNumeral(result);\n  return result;
+  const result = { ...event, ...converted, numeral: String(converted.degree), rhythm: rhythmFor(event.durationBeats ?? 1) };
+  result.displayNumeral = formatDisplayNumeral(result);\n  return result;
 }
 
 /**
