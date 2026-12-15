@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "project": "RY Jianqu Translator",
+  "rule_set_id": "chromatic_major_reference_c",
+  "status": "draft_from_user_reference_image",
+  "source": {
+    "type": "user_supplied_image",
+    "filename": "IMG_7815.jpeg",
+    "description": "Standard Notation to Standard Jianpu chromatic sequence",
+    "reference_tonic": "C",
+    "reference_mode": "major",
+    "reference_octave": 4,
+    "owner_confirmation": "The reference sequence is transcribed from the supplied image. Octave-dot convention is represented according to standard Jianpu notation and should be confirmed by the owner."
+  },
+  "rules": {
+    "conversion_basis": "Map each pitch to its semitone distance above the tonic, then look up the Jianpu chromatic degree. Octave is handled separately.",
+    "reference_tonic": "C",
+    "reference_mode": "major",
+    "reference_pitch": "C4",
+    "reference_midi": 60,
+    "chromatic_scale": [
+      {"semitones_from_tonic": 0, "staff_pitch": ["C"], "jianpu": "1", "degree": 1, "alteration": "natural"},
+      {"semitones_from_tonic": 1, "staff_pitch": ["C#", "Db"], "jianpu": "#1", "degree": 1, "alteration": "sharp"},
+      {"semitones_from_tonic": 2, "staff_pitch": ["D"], "jianpu": "2", "degree": 2, "alteration": "natural"},
+      {"semitones_from_tonic": 3, "staff_pitch": ["D#", "Eb"], "jianpu": "b3", "degree": 3, "alteration": "flat"},
+      {"semitones_from_tonic": 4, "staff_pitch": ["E"], "jianpu": "3", "degree": 3, "alteration": "natural"},
+      {"semitones_from_tonic": 5, "staff_pitch": ["F"], "jianpu": "4", "degree": 4, "alteration": "natural"},
+      {"semitones_from_tonic": 6, "staff_pitch": ["F#", "Gb"], "jianpu": "#4", "degree": 4, "alteration": "sharp"},
+      {"semitones_from_tonic": 7, "staff_pitch": ["G"], "jianpu": "5", "degree": 5, "alteration": "natural"},
+      {"semitones_from_tonic": 8, "staff_pitch": ["G#", "Ab"], "jianpu": "b6", "degree": 6, "alteration": "flat"},
+      {"semitones_from_tonic": 9, "staff_pitch": ["A"], "jianpu": "6", "degree": 6, "alteration": "natural"},
+      {"semitones_from_tonic": 10, "staff_pitch": ["A#", "Bb"], "jianpu": "b7", "degree": 7, "alteration": "flat"},
+      {"semitones_from_tonic": 11, "staff_pitch": ["B"], "jianpu": "7", "degree": 7, "alteration": "natural"},
+      {"semitones_from_tonic": 12, "staff_pitch": ["C (next octave)"], "jianpu": "1", "degree": 1, "alteration": "natural", "octave_change": 1}
+    ],
+    "octave_notation": {
+      "reference_octave": 4,
+      "same_octave": "No octave dot",
+      "one_octave_higher": "One dot above the Jianpu numeral",
+      "two_octaves_higher": "Two dots above the Jianpu numeral",
+      "one_octave_lower": "One dot below the Jianpu numeral",
+      "two_octaves_lower": "Two dots below the Jianpu numeral",
+      "status": "provisional_standard_convention_pending_owner_confirmation"
+    },
+    "extrapolation": {
+      "enabled": true,
+      "method": "Repeat the 12-semitone chromatic mapping in every octave; adjust octave dots according to the pitch octave relative to reference_octave.",
+      "examples": [
+        {"staff_pitch": "C4", "jianpu_text": "1"},
+        {"staff_pitch": "C#4", "jianpu_text": "#1"},
+        {"staff_pitch": "D4", "jianpu_text": "2"},
+        {"staff_pitch": "C5", "jianpu_text": "1 with one dot above"},
+        {"staff_pitch": "C6", "jianpu_text": "1 with two dots above"},
+        {"staff_pitch": "C3", "jianpu_text": "1 with one dot below"}
+      ]
+    }
+  },
+  "not_yet_defined": [
+    "Treble, bass, alto, and tenor clef staff-position decoding",
+    "Key signature detection and tonic selection for keys other than C major",
+    "Minor keys and non-major modes",
+    "Accidental scope and cancellation rules within a measure",
+    "Rhythm, note duration, rests, ties, beams, tuplets, and dots",
+    "Chords and multiple simultaneous voices",
+    "Exact visual placement and typography of octave dots in exported documents"
+  ],
+  "validation": {
+    "reference_sequence_transcribed": true,
+    "extrapolation_logic_added": true,
+    "owner_approved": false,
+    "notes": "The 12-semitone mapping follows the supplied image. Octave extrapolation is a systematic extension; confirm the dot convention and whether this mapping is intended for movable-do/tonic-relative Jianpu."
+  }
+}
