@@ -284,9 +284,9 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     }
     run.addEventListener('click',analyze);
     makeOverlay.addEventListener('click',()=>{
-      if(!currentStaffSystem){status.textContent='ยังไม่พบบรรทัดสำหรับวาง Jianpu';return;}
+      if(!currentStaffSystems.length){status.textContent='ยังไม่พบบรรทัดสำหรับวาง Jianpu';return;}
       try {
-        const converted=convertToJianpu(currentOcrEvents,key.value);
+        const converted=convertToJianpu(currentOcrEvents,key);
         const outputCanvas=document.createElement('canvas');
         outputCanvas.width=img.naturalWidth;outputCanvas.height=img.naturalHeight;
         const outputContext=outputCanvas.getContext('2d');
@@ -319,7 +319,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       } catch(error) { status.textContent='สร้างภาพไม่สำเร็จ: '+error.message; }
     });
     download.addEventListener('click',()=>{
-      const text=convertToJianpu(currentOcrEvents,key.value).text;
+      const text=convertToJianpu(currentOcrEvents,key).text;
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
     });
