@@ -132,6 +132,7 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
         const heading = document.createElement('strong');
         heading.textContent = 'ผลทดลอง · คีย์เริ่มต้น ' + parsed.initialKey + ' · ' + parsed.metadata.noteCount + ' โน้ต';
         result.append(heading);
+        const exportLines=[];
         for (const [label, events] of voices) {
           const line = document.createElement('div');
           const title = document.createElement('small');
@@ -139,11 +140,25 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
           const output = document.createElement('pre');
           const converted = convertToJianpu(events, parsed.initialKey);
           output.textContent = converted.text || 'ไม่พบโน้ตที่แปลงได้';
+          exportLines.push(label + '\n' + converted.text);
           line.append(title, output);
           result.append(line);
           converted.warnings.forEach(w => { const warning=document.createElement('small'); warning.textContent='⚠ '+w; result.append(warning); });
         }
         parsed.warnings.forEach(w => { const warning=document.createElement('small'); warning.textContent='⚠ '+w; result.append(warning); });
+        const exportButton=document.createElement('button');
+        exportButton.type='button';
+        exportButton.textContent='ดาวน์โหลดผลแปลงเป็น .txt';
+        exportButton.addEventListener('click', () => {
+          const blob=new Blob([exportLines.join('\n\n')],{type:'text/plain;charset=utf-8'});
+          const url=URL.createObjectURL(blob);
+          const link=document.createElement('a');
+          link.href=url;
+          link.download='jianpu-output.txt';
+          link.click();
+          URL.revokeObjectURL(url);
+        });
+        result.append(exportButton);
         content.append(result);
         status.textContent = 'แปลง MusicXML สำเร็จในอุปกรณ์นี้ · ยังไม่ใช่การอ่านจากภาพ';
       } catch (error) {
