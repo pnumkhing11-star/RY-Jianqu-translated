@@ -89,8 +89,8 @@ The next engineering step is to evaluate a browser-compatible OMR candidate and 
 - A browser-native MusicXML parser is available at `src/musicxml-parser.js` for uncompressed `score-partwise` XML.
 - The page imports MusicXML locally, groups output by part/staff/voice, and can download converted Jianpu text as a local TXT file.
 - A small G-major MusicXML fixture is available at `examples/g-major.musicxml`; expected first-pass melody output is `12 3 7`.
-- PNG/JPG/WEBP now have an experimental browser-only OMR Lite prototype in `src/omr-lite.js`: grayscale/Otsu thresholding, five-line staff search, heuristic notehead candidates, and pitch candidates under a treble-clef assumption. The page offers manual pitch/duration correction and local TXT export.\n- This prototype is not production OMR and does not meet a verified accuracy target yet. PDF remains preview-only.
-- There is no PDF/PNG score overlay or export yet. OMR Lite only exports a draft Jianpu TXT.
+- PNG/JPG/WEBP now have an experimental browser-only OMR Lite prototype in `src/omr-lite.js`: grayscale/Otsu thresholding, five-line staff search, heuristic notehead candidates, and pitch candidates under a treble-clef assumption. The page offers manual pitch/duration correction and local TXT export.\n- The image workflow now includes note-position markers, false-positive deletion, manual note/rest insertion, pitch/duration correction, staff-system selection, basic stem/fill duration guesses, simple beam grouping, and a first PNG overlay/export pass.\n- This prototype is not production OMR and does not meet a verified accuracy target yet. PDF remains preview-only.
+- PNG score overlay/export is available as an experimental first pass for raster images. PDF page rendering and PDF export are still missing.
 
 ## Personal-use cost guardrails
 
