@@ -99,6 +99,38 @@ function ellipseInk(binary,width,height,cx,cy,rx,ry) {
   const ringRatio=ringTotal?ringInk/ringTotal:0;
   return Math.max(fillRatio,ringRatio*1.25);
 }
+function centerFillRatio(binary,width,height,cx,cy,rx,ry) {
+  let ink=0,total=0;
+  const x0=Math.max(0,Math.floor(cx-rx*.42)),x1=Math.min(width-1,Math.ceil(cx+rx*.42));
+  const y0=Math.max(0,Math.floor(cy-ry*.72)),y1=Math.min(height-1,Math.ceil(cy+ry*.72));
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) {
+    const dx=(x-cx)/rx,dy=(y-cy)/ry;
+    if(dx*dx+dy*dy<=.55 && Math.abs(dy)>.14) { total++; if(binary[y*width+x]) ink++; }
+  }
+  return total?ink/total:0;
+}
+function verticalRun(binary,width,height,x,y,direction,maxLength) {
+  let run=0,gaps=0,best=0;
+  const start=Math.round(y),column=Math.round(x);
+  for(let d=0;d<maxLength;d++) {
+    const yy=start+direction*d;
+    if(yy<0||yy>=height) break;
+    let ink=false;
+    for(let dx=-1;dx<=1;dx++) if(column+dx>=0&&column+dx<width&&binary[yy*width+column+dx]) ink=true;
+    if(ink) { run++;gaps=0;best=Math.max(best,run); }
+    else if(++gaps>2) break;
+  }
+  return best;
+}
+function detectStem(binary,width,height,cx,cy,spacing) {
+  const offsets=[-.39,.39];
+  let best={length:0,direction:0};
+  for(const offset of offsets) for(const direction of [-1,1]) {
+    const length=verticalRun(binary,width,height,cx+offset*spacing,cy,direction,Math.ceil(spacing*4.2));
+    if(length>best.length) best={length,direction};
+  }
+  return {...best,hasStem:best.length>=spacing*1.65};
+}
 function detectHeads(binary,width,height,system,key) {
   const [top,,,,bottom]=system.lines;
   const spacing=system.spacing;
@@ -112,7 +144,7 @@ function detectHeads(binary,width,height,system,key) {
     if(Math.abs(snappedY-y)>spacing*.18) continue;
     for(let x=left+spacing*.45;x<right-spacing*.45;x+=Math.max(2,spacing*.22)) {
       const score=ellipseInk(binary,width,height,x,snappedY,spacing*.48,spacing*.31);
-      if(score>=.38) candidates.push({x,y:snappedY,step,score,pitch:pitchAtStep(step,key)});
+      if(score>=.38) candidates.push({x,y:snappedY,step,score,pitch:pitchAtStep(step,key),fill:centerFillRatio(binary,width,height,x,snappedY,spacing*.48,spacing*.31)});
     }
   }
   candidates.sort((a,b)=>b.score-a.score);
@@ -122,11 +154,17 @@ function detectHeads(binary,width,height,system,key) {
     selected.push(c);
   }
   selected.sort((a,b)=>a.x-b.x);
-  return selected.map((c,i)=>({
-    id:i+1, pitch:c.pitch, durationBeats:1, sourceX:c.x, sourceY:c.y,
-    confidence:Math.min(.95,Math.max(.15,(c.score-.25)*1.1)),
-    review:true, staffStep:c.step
-  }));
+  return selected.map((c,i)=>{
+    const stem=detectStem(binary,width,height,c.x,c.y,spacing);
+    const filled=c.fill>=.42;
+    const durationBeats=stem.hasStem?(filled?1:2):(filled?1:4);
+    return {
+      id:i+1,pitch:c.pitch,durationBeats,sourceX:c.x,sourceY:c.y,
+      confidence:Math.min(.95,Math.max(.15,(c.score-.25)*1.1)),
+      noteheadFilled:filled,stemDirection:stem.hasStem?(stem.direction<0?"up":"down"):null,
+      stemDetected:stem.hasStem,review:true,staffStep:c.step
+    };
+  });
 }
 
 export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) {
@@ -154,7 +192,7 @@ export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) 
     warnings:[
       "OMR รุ่นทดลอง: ตรวจหาตำแหน่งหัวโน้ตบนบรรทัดเทรเบิลเป็นหลัก",
       "คีย์ซิกเนเจอร์ต้องเลือกเอง ระบบยังไม่อ่านเครื่องหมายหน้าเพลงอัตโนมัติ",
-      "จังหวะถูกตั้งต้นเป็น 1 beat ทุกตัว ต้องตรวจและแก้เอง",
+      "ประเมินจังหวะเบื้องต้นจากหัวโน้ตทึบ/โปร่งและก้านโน้ต แต่ยังไม่อ่านธงหรือคานเขบ็ต ต้องตรวจและแก้เอง",
       "ยังไม่อ่านกุญแจฟา โน้ตพัก คอร์ด เส้นโยง และเครื่องหมายเขบ็ตอย่างน่าเชื่อถือ",
       "โปรดตรวจโน้ตทุกตัวก่อนนำไปเล่น"
     ]
