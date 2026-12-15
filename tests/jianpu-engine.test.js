@@ -34,9 +34,14 @@ test("chords are parenthesized", () => {
 });
 test("rests and dotted durations", () => {
   const result = convertToJianpu([{rest:true,durationBeats:1.5},{pitch:"G4",durationBeats:0.5}], "C");
-  assert.equal(result.text, "0. 5");
+  assert.equal(result.text, "0. 5̲");
   assert.equal(result.notes[1].rhythm.underlines, 1);
 });
 test("invalid pitch reports a readable error", () => {
   assert.throws(() => convertToJianpu([{pitch:"H4"}], "C"), /ระดับเสียงไม่ถูกต้อง/);
+});
+
+test("standalone octave notes show octave dots in text preview", () => {
+  const result = convertToJianpu([{pitch:"C3"},{pitch:"C5"}], "C");
+  assert.equal(result.text, "1̣ 1̇");
 });
