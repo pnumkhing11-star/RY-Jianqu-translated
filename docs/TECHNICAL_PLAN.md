@@ -64,3 +64,20 @@ Export new PDF/image locally
 - Displays recognition results for review before final export.
 - Exports a new file containing the original score and aligned Jianpu annotations.
 - Conversion output follows only the owner-approved rules and test examples.
+
+
+## Implemented: first conversion engine
+
+- `src/jianpu-engine.js` is a dependency-free browser-compatible ES module.
+- It accepts normalized pitch events (for example `C4`, `F#4`) and returns Jianpu degrees, accidentals, octave-dot metadata, rhythm metadata, rests, chord groups and beam groups.
+- Beam-connected notes are compact, e.g. `11 4`.
+- It does not recognize notation from pixels and must not be described as OMR.
+- Regression tests are in `tests/jianpu-engine.test.js`; run with `npm test` in a Node.js environment.
+
+## OMR research candidates (not integrated)
+
+- **Partsong / homr-rs** demonstrates an on-device browser PWA architecture using WebAssembly and ONNX Runtime Web. It is a promising technical reference for the no-backend requirement, but its exact source/model licenses, model hosting strategy, browser compatibility (especially iOS Safari), bundle size, and attribution obligations must be audited before adoption. See https://github.com/pzfreo/partsong.
+- **Audiveris** is a mature local OMR application with MusicXML output and an integrated correction editor, but it is a Java desktop application under AGPL-3.0, not a drop-in browser library. It is useful as a reference or optional offline workflow, not the current static-site solution. See https://github.com/Audiveris/audiveris.
+- Do not add a paid OMR API or upload user scores to any third-party service.
+
+The next engineering step is to evaluate a browser-compatible OMR candidate and define a normalized MusicXML/event adapter. The user correction screen must remain part of the workflow because OMR is not perfectly accurate.
