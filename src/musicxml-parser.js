@@ -98,7 +98,7 @@ function parsePart(part, initialKey, warnings, partIndex) {
         const step=value(pitchNode,"step");
         const octave=Number(value(pitchNode,"octave","4"));
         const alterNode=child(pitchNode,"alter");
-        const keyAlter=keyAlterFor(measureKey.label,step);
+        const keyAlter=keyAlterFor(measureKey,step);
         const stateKey=staff+":"+step+":"+octave;
         let alter=alterNode ? Number(alterNode.textContent.trim()) : (accidentalState.has(stateKey) ? accidentalState.get(stateKey) : keyAlter);
         const accidentalEl=child(item,"accidental");
