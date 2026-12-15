@@ -143,7 +143,7 @@ export function convertToJianpu(events, key = "C") {
     }
     const rhythm = event.rhythm;
     if (!rhythm.supported) warnings.push(`ยังไม่รองรับค่าจังหวะ ${event.durationBeats} beats ของโน้ต ${event.pitch || "พัก"}`);
-    chunks.push({ type: event.rest ? "rest" : "note", text: event.numeral + "-".repeat(rhythm.dashes) + (rhythm.dotted ? "." : ""), notes: [event] });
+    chunks.push({ type: event.rest ? "rest" : "note", text: (event.displayNumeral ?? event.numeral) + "-".repeat(rhythm.dashes) + (rhythm.dotted ? "." : ""), notes: [event] });
     i++;
   }
 
