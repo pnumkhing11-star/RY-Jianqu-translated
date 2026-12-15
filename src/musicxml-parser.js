@@ -90,7 +90,7 @@ function parsePart(part, initialKey, warnings, partIndex) {
           beamGroup="p"+partIndex+"-m"+measureNo+"-b"+(++beamCounter);
           activeBeams.set(voice,beamGroup);
         } else beamGroup=state;
-        if (ends) activeBeams.delete(voice);
+        if (ends) activeBeams.delete(voiceKey);
       } else {
         activeBeams.delete(voice);
       }
