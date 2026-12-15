@@ -124,12 +124,29 @@ function verticalRun(binary,width,height,x,y,direction,maxLength) {
 }
 function detectStem(binary,width,height,cx,cy,spacing) {
   const offsets=[-.39,.39];
-  let best={length:0,direction:0};
+  let best={length:0,direction:0,x:cx};
   for(const offset of offsets) for(const direction of [-1,1]) {
     const length=verticalRun(binary,width,height,cx+offset*spacing,cy,direction,Math.ceil(spacing*4.2));
-    if(length>best.length) best={length,direction};
+    if(length>best.length) best={length,direction,x:cx+offset*spacing};
   }
   return {...best,hasStem:best.length>=spacing*1.65};
+}
+function beamCoverage(binary,width,height,a,b) {
+  const dx=b.stemX-a.stemX,dy=b.stemTipY-a.stemTipY;
+  const length=Math.hypot(dx,dy);
+  if(length<4) return 0;
+  const samples=Math.max(8,Math.ceil(length));
+  let ink=0;
+  for(let i=2;i<samples-2;i++) {
+    const t=i/samples,x=Math.round(a.stemX+dx*t),y=a.stemTipY+dy*t;
+    let found=false;
+    for(let oy=-1;oy<=1;oy++) for(let ox=-1;ox<=1;ox++) {
+      const xx=x+ox,yy=y+oy;
+      if(xx>=0&&xx<width&&yy>=0&&yy<height&&binary[yy*width+xx]) found=true;
+    }
+    if(found) ink++;
+  }
+  return ink/Math.max(1,samples-4);
 }
 function detectHeads(binary,width,height,system,key) {
   const [top,,,,bottom]=system.lines;
@@ -154,7 +171,7 @@ function detectHeads(binary,width,height,system,key) {
     selected.push(c);
   }
   selected.sort((a,b)=>a.x-b.x);
-  return selected.map((c,i)=>{
+  const events=selected.map((c,i)=>{
     const stem=detectStem(binary,width,height,c.x,c.y,spacing);
     const filled=c.fill>=.42;
     const durationBeats=stem.hasStem?(filled?1:2):(filled?1:4);
@@ -162,9 +179,22 @@ function detectHeads(binary,width,height,system,key) {
       id:i+1,pitch:c.pitch,durationBeats,sourceX:c.x,sourceY:c.y,
       confidence:Math.min(.95,Math.max(.15,(c.score-.25)*1.1)),
       noteheadFilled:filled,stemDirection:stem.hasStem?(stem.direction<0?"up":"down"):null,
-      stemDetected:stem.hasStem,review:true,staffStep:c.step
+      stemDetected:stem.hasStem,stemX:stem.x,stemTipY:c.y+stem.direction*stem.length,
+      review:true,staffStep:c.step
     };
   });
+  let beamCounter=0;
+  for(let i=1;i<events.length;i++) {
+    const a=events[i-1],b=events[i];
+    if(!a.stemDetected||!b.stemDetected||a.stemDirection!==b.stemDirection) continue;
+    if(Math.abs(b.sourceX-a.sourceX)>spacing*5.5) continue;
+    if(beamCoverage(binary,width,height,a,b)>=.42) {
+      const group=a.beamGroup||b.beamGroup||("omr-beam-"+(++beamCounter));
+      a.beamGroup=group;b.beamGroup=group;
+      a.durationBeats=.5;b.durationBeats=.5;
+    }
+  }
+  return events;
 }
 
 export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) {
@@ -192,7 +222,7 @@ export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) 
     warnings:[
       "OMR รุ่นทดลอง: ตรวจหาตำแหน่งหัวโน้ตบนบรรทัดเทรเบิลเป็นหลัก",
       "คีย์ซิกเนเจอร์ต้องเลือกเอง ระบบยังไม่อ่านเครื่องหมายหน้าเพลงอัตโนมัติ",
-      "ประเมินจังหวะเบื้องต้นจากหัวโน้ตทึบ/โปร่งและก้านโน้ต แต่ยังไม่อ่านธงหรือคานเขบ็ต ต้องตรวจและแก้เอง",
+      "ประเมินจังหวะจากหัวโน้ตและก้าน พร้อมตรวจคานเขบ็ตระหว่างโน้ตติดกันแบบพื้นฐาน ธงเดี่ยวและคานหลายชั้นยังไม่รองรับ ต้องตรวจและแก้เอง",
       "ยังไม่อ่านกุญแจฟา โน้ตพัก คอร์ด เส้นโยง และเครื่องหมายเขบ็ตอย่างน่าเชื่อถือ",
       "โปรดตรวจโน้ตทุกตัวก่อนนำไปเล่น"
     ]
