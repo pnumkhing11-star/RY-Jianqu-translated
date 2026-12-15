@@ -152,7 +152,8 @@ export function parseMusicXML(xmlText) {
   if (root.localName==="score-timewise") throw new Error("ขณะนี้รองรับ MusicXML แบบ score-partwise เท่านั้น");
   const parts=children(root,"part");
   if (!parts.length) throw new Error("ไม่พบข้อมูล part ใน MusicXML");
-  const firstKey=parts[0].querySelector("attributes > key");
+  const firstAttributes=children(parts[0],"measure").flatMap(m=>children(m,"attributes")).find(a=>child(a,"key"));
+  const firstKey=firstAttributes ? child(firstAttributes,"key") : null;
   let initialKey=null;
   if (firstKey) {
     const keyNode=firstKey;
