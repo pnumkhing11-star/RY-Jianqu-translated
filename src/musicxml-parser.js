@@ -172,7 +172,7 @@ export function parseMusicXML(xmlText) {
   const events=parts.flatMap((part,index)=>parsePart(part,initialKey,warnings,index));
   events.sort((a,b)=>a.sourcePart-b.sourcePart || String(a.staff).localeCompare(String(b.staff)) || String(a.voice).localeCompare(String(b.voice)) || a.measure-b.measure || a.onset-b.onset || a.sourceOrder-b.sourceOrder);
   return {
-    title: value(child(root,"work") || root,"work-title") || value(child(root,"movement-title") || root,"movement-title") || "Untitled score",
+    title: value(child(root,"work") || root,"work-title") || value(root,"movement-title") || "Untitled score",
     initialKey: initialKey.label,
     events,
     warnings,
