@@ -34,7 +34,8 @@
 - `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
 - `examples/g-major.musicxml` — ไฟล์ตัวอย่างสำหรับทดสอบ
 - `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา
-- `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer\n- `docs/LOCAL_USE.md` — เปิดเว็บแบบส่วนตัวในเครือข่ายท้องถิ่นโดยไม่ใช้ hosting
+- `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer
+- `docs/LOCAL_USE.md` — เปิดเว็บแบบส่วนตัวในเครือข่ายท้องถิ่นโดยไม่ใช้ hosting
 
 ## วิธีทดลอง
 
