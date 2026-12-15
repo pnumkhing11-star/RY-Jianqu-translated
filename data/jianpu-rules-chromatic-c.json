@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "project": "RY Jianqu Translator",
   "rule_set_id": "key-signature-relative-major-jianpu",
-  "status": "draft_with_owner_supplied_conversion_rules",
+  "status": "draft_updated_with_owner_notation_preferences",
   "source": {
     "type": "user_supplied_image",
     "filename": "IMG_7815.jpeg",
@@ -21,6 +21,14 @@
       "One underline halves duration; two underlines quarter it.",
       "A dot after a numeral lengthens its duration by half.",
       "Rests use 0 with matching duration dashes or underlines."
+    ],
+    "owner_supplied_additional_rules": [
+      "Natural sign means return to the note's unaltered/original pitch; do not print a natural symbol in Jianpu. Only print sharp or flat prefixes when needed.",
+      "When the piece changes key during the song, keep using the original key's Jianpu number mapping instead of resetting 1 to the new key.",
+      "Keep Tie, Slur, and Tuplet markings on/above the Jianpu notation in the same way they appear in the source score.",
+      "Octave dots are placed above the numeral for higher notes and below the numeral for lower notes. Multiple dots indicate multiple octaves.",
+      "For simultaneous melody notes, leave blank space for the owner to arrange manually.",
+      "For a chord, write the chord degrees together inside parentheses, e.g. (357), to indicate simultaneous playing."
     ]
   },
   "rules": {
@@ -168,11 +176,13 @@
       }
     ],
     "octave_notation": {
-      "reference_octave": "Compare the written pitch octave with the Jianpu register.",
-      "one_octave_higher": "One dot above the Jianpu numeral",
-      "one_octave_lower": "One dot below the Jianpu numeral",
-      "multiple_octaves": "Stack dots for each additional octave",
-      "status": "owner_supplied_rule"
+      "one_octave_higher": "One dot above the numeral.",
+      "two_octaves_higher": "Two dots above the numeral.",
+      "one_octave_lower": "One dot below the numeral, near its baseline/lower edge.",
+      "two_octaves_lower": "Two dots below the numeral, near its baseline/lower edge.",
+      "multiple_octaves": "Stack one dot for each octave.",
+      "placement_rule": "Higher pitches use dots above; lower pitches use dots below.",
+      "status": "owner_supplied"
     },
     "extrapolation": {
       "enabled": true,
@@ -312,23 +322,79 @@
         ]
       },
       "notation_separation": "Octave dots are placed above or below the numeral; rhythm dots are placed after the numeral. Their positions must remain visually distinct."
+    },
+    "accidental_handling": {
+      "natural": {
+        "meaning": "Restore the note to its unaltered/original pitch.",
+        "jianpu_output": "Do not print a natural sign; output the normal scale-degree number without a sharp/flat prefix.",
+        "status": "owner_supplied"
+      },
+      "sharp": {
+        "notation": "♯ before the number",
+        "keyboard_fallback": "#",
+        "status": "owner_supplied"
+      },
+      "flat": {
+        "notation": "♭ before the number",
+        "keyboard_fallback": "b",
+        "status": "owner_supplied"
+      },
+      "note": "Only sharp and flat prefixes are displayed when required. Natural is interpreted but not printed."
+    },
+    "key_change_handling": {
+      "rule": "Keep the original key's Jianpu degree mapping throughout the piece, even if the music changes key later. Do not reset 1 to the newly introduced key.",
+      "example_as_provided_by_owner": "If the original key is G=1 and the music changes to key A, the owner stated that A should be written as 7 according to the original key mapping.",
+      "status": "needs_example_clarification",
+      "clarification": "In the ordinary G-major scale mapping, A is degree 2, not 7. Preserve the user's stated intent to keep the original mapping, but do not encode the example as a verified pitch mapping until clarified."
+    },
+    "ornament_and_expression_marks": {
+      "tie": "Preserve the source Tie marking on/above the corresponding Jianpu notes.",
+      "slur": "Preserve the source Slur marking on/above the corresponding Jianpu notes.",
+      "tuplet": "Preserve the source Tuplet marking on/above the corresponding Jianpu notes.",
+      "placement": "Retain visual association with the corresponding Jianpu notes, following the source score.",
+      "status": "owner_supplied; exact rendering style to be tested"
+    },
+    "simultaneous_notes": {
+      "melody": {
+        "rule": "If multiple melody notes occur simultaneously, leave blank space in the Jianpu overlay for the owner to arrange manually.",
+        "status": "owner_supplied"
+      },
+      "chord": {
+        "rule": "Write chord scale-degree numbers together inside parentheses to indicate simultaneous playing.",
+        "format": "(357)",
+        "example": {
+          "staff_pitches": [
+            "G",
+            "B",
+            "D"
+          ],
+          "jianpu_example": "(572)",
+          "note": "Illustrative only; actual numbers depend on the active original-key mapping."
+        },
+        "status": "owner_supplied"
+      }
     }
   },
   "not_yet_defined": [
-    "How to determine the key when a piece modulates or has an ambiguous key signature",
-    "Accidental carry-through and cancellation rules within a measure",
-    "Natural sign behavior",
-    "Tuplets, ties, slurs, beams, grace notes, and compound meter",
-    "How dotted notes interact with octave dots in final typography",
-    "Exact notation spacing and placement in exported PDF/image",
-    "Clef and staff-position decoding for OMR",
-    "Chord and simultaneous-voice handling"
+    "Clarify the example for key change: in G major, A is normally degree 2, while the supplied example says A is 7",
+    "Whether a natural sign cancels a prior accidental only for the current note or for the remainder of the measure",
+    "How to handle key signature changes that add/remove sharps or flats while retaining the original number mapping",
+    "Exact visual rendering of Tie, Slur, and Tuplet over Jianpu",
+    "How much blank space to reserve for simultaneous melody notes",
+    "Chord inversion and note ordering inside parentheses",
+    "Tuplet bracket/number formatting",
+    "How dotted notes interact visually with octave dots"
   ],
   "validation": {
     "reference_sequence_transcribed": true,
     "owner_supplied_key_signature_rules_added": true,
     "owner_supplied_rhythm_and_rest_rules_added": true,
+    "owner_supplied_natural_accidental_rule_added": true,
+    "owner_supplied_key_change_rule_added": true,
+    "owner_supplied_tie_slur_tuplet_rule_added": true,
+    "owner_supplied_octave_dot_placement_added": true,
+    "owner_supplied_chord_and_melody_collision_rules_added": true,
     "owner_approved": false,
-    "notes": "The key-signature, relative-major/minor, accidental, octave, rhythm, and rest rules in this version are transcribed from the owner's written instructions. The earlier chromatic C-major image remains a reference example, not a universal mapping for every key."
+    "notes": "Owner's latest instructions have been added. The key-change example is flagged for clarification because the stated G-major example maps A to degree 2 under standard scale-degree numbering, not 7."
   }
 }
