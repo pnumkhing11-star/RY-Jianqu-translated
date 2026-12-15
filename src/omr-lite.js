@@ -148,70 +148,89 @@ function beamCoverage(binary,width,height,a,b) {
   }
   return ink/Math.max(1,samples-4);
 }
-function detectHeads(binary,width,height,system,key) {
-  const [top,,,,bottom]=system.lines;
-  const spacing=system.spacing;
-  const half=spacing/2;
-  const candidates=[];
-  const left=Math.floor(width*.04), right=Math.ceil(width*.97);
-  // Evaluate notehead-shaped windows at every diatonic staff position.
-  // Include nearby ledger-line notes, but never scan arbitrary page pixels.
-  for(let y=top-spacing*1.65;y<=bottom+spacing*1.65;y+=Math.max(1,spacing*.16)) {
-    const step=Math.round((bottom-y)/half);
-    const snappedY=bottom-step*half;
-    if(Math.abs(snappedY-y)>spacing*.18) continue;
-    for(let x=left+spacing*.45;x<right-spacing*.45;x+=Math.max(2,spacing*.22)) {
-      const score=ellipseInk(binary,width,height,x,snappedY,spacing*.48,spacing*.31);
-      const fill=centerFillRatio(binary,width,height,x,snappedY,spacing*.48,spacing*.31);
-      // First-pass OMR is intentionally conservative: reject thin text, stems,
-      // barlines and random ink that do not contain a dense notehead centre.
-      if(score>=.52 && fill>=.48) candidates.push({
-        x,y:snappedY,step,score,fill,pitch:pitchAtStep(step,key)
-      });
+function connectedComponents(binary,width,height) {
+  const seen=new Uint8Array(binary.length);
+  const queueX=[],queueY=[],components=[];
+  for(let start=0;start<binary.length;start++) {
+    if(!binary[start]||seen[start]) continue;
+    let head=0,tail=0,minX=width,maxX=0,minY=height,maxY=0,area=0,sumX=0,sumY=0;
+    queueX[tail]=start%width;queueY[tail]=Math.floor(start/width);tail++;
+    seen[start]=1;
+    while(head<tail) {
+      const x=queueX[head],y=queueY[head];head++;
+      area++;sumX+=x;sumY+=y;
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+      for(let oy=-1;oy<=1;oy++) for(let ox=-1;ox<=1;ox++) {
+        if(!ox&&!oy) continue;
+        const xx=x+ox,yy=y+oy;
+        if(xx<0||xx>=width||yy<0||yy>=height) continue;
+        const p=yy*width+xx;
+        if(binary[p]&&!seen[p]) {seen[p]=1;queueX[tail]=xx;queueY[tail]=yy;tail++;}
+      }
     }
+    components.push({minX,maxX,minY,maxY,width:maxX-minX+1,height:maxY-minY+1,area,centerX:sumX/area,centerY:sumY/area});
   }
-  candidates.sort((a,b)=>b.score-a.score);
+  return components;
+}
+function detectHeads(binary,width,height,system,key,systemIndex) {
+  const [top,,,,bottom]=system.lines;
+  const spacing=system.spacing,half=spacing/2;
+  const components=connectedComponents(binary,width,height);
+  const candidates=[];
+  // Only inspect connected ink objects whose dimensions are plausible for a printed notehead
+  // (possibly joined to a stem). This avoids sliding a note-shaped window over every page pixel.
+  for(const component of components) {
+    if(component.area<Math.max(5,spacing*spacing*.035) || component.area>spacing*spacing*2.4) continue;
+    if(component.width<spacing*.38 || component.width>spacing*1.65) continue;
+    if(component.height<spacing*.28 || component.height>spacing*2.9) continue;
+    if(component.minY>bottom+spacing*1.8 || component.maxY<top-spacing*1.8) continue;
+    const xStart=Math.max(0,component.minX-spacing*.48);
+    const xEnd=Math.min(width-1,component.maxX+spacing*.48);
+    const yStart=Math.max(top-spacing*2,component.minY-spacing*.42);
+    const yEnd=Math.min(bottom+spacing*2,component.maxY+spacing*.42);
+    let best=null;
+    for(let step=Math.round((bottom-yEnd)/half);step<=Math.round((bottom-yStart)/half);step++) {
+      const y=bottom-step*half;
+      if(y<top-spacing*2||y>bottom+spacing*2) continue;
+      for(let x=xStart;x<=xEnd;x+=Math.max(1,spacing*.12)) {
+        const score=ellipseInk(binary,width,height,x,y,spacing*.48,spacing*.31);
+        const fill=centerFillRatio(binary,width,height,x,y,spacing*.48,spacing*.31);
+        if(score<.42||fill<.36) continue;
+        const centerPenalty=Math.abs(x-(component.minX+component.maxX)/2)/spacing;
+        const verticalPenalty=Math.max(0,Math.abs(y-(component.minY+component.maxY)/2)/spacing-.65)*.12;
+        const rank=score+fill*.25-centerPenalty*.08-verticalPenalty;
+        if(!best||rank>best.rank) best={x,y,step,score,fill,rank};
+      }
+    }
+    if(best) candidates.push({...best,systemIndex,pitch:pitchAtStep(best.step,key),component});
+  }
+  candidates.sort((a,b)=>b.rank-a.rank);
   const selected=[];
   for(const c of candidates) {
-    // One physical notehead may trigger several overlapping scan windows.
-    // Keep only the strongest local candidate around each head.
-    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*1.15 && Math.abs(s.y-c.y)<spacing*.52)) continue;
+    if(selected.some(s=>Math.abs(s.x-c.x)<spacing*.82&&Math.abs(s.y-c.y)<spacing*.48)) continue;
     selected.push(c);
   }
   selected.sort((a,b)=>a.x-b.x);
-  const events=selected.map((c,i)=>{
+  return selected.map((c,i)=>{
     const stem=detectStem(binary,width,height,c.x,c.y,spacing);
     const filled=c.fill>=.42;
-    const durationBeats=stem.hasStem?(filled?1:2):(filled?1:4);
+    const durationBeats=stem.hasStem?(filled?1:.5):(filled?1:2);
     return {
-      id:i+1,pitch:c.pitch,durationBeats,sourceX:c.x,sourceY:c.y,
-      confidence:Math.min(.95,Math.max(.15,(c.score-.25)*1.1)),
+      id:systemIndex*10000+i+1,pitch:c.pitch,durationBeats,sourceX:c.x,sourceY:c.y,
+      confidence:Math.min(.95,Math.max(.15,(c.score-.2)*1.1)),
       noteheadFilled:filled,stemDirection:stem.hasStem?(stem.direction<0?"up":"down"):null,
       stemDetected:stem.hasStem,stemX:stem.x,stemTipY:c.y+stem.direction*stem.length,
-      review:true,staffStep:c.step
+      review:true,staffStep:c.step,systemIndex
     };
   });
-  let beamCounter=0;
-  for(let i=1;i<events.length;i++) {
-    const a=events[i-1],b=events[i];
-    if(!a.stemDetected||!b.stemDetected||a.stemDirection!==b.stemDirection) continue;
-    if(Math.abs(b.sourceX-a.sourceX)>spacing*5.5) continue;
-    if(beamCoverage(binary,width,height,a,b)>=.42) {
-      const group=a.beamGroup||b.beamGroup||("omr-beam-"+(++beamCounter));
-      a.beamGroup=group;b.beamGroup=group;
-      a.durationBeats=.5;b.durationBeats=.5;
-    }
-  }
-  return events;
 }
-
-export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) {
+export function analyzeScoreImage(imageSource, { key="G" } = {}) {
   const width=imageSource.naturalWidth || imageSource.videoWidth || imageSource.width;
   const height=imageSource.naturalHeight || imageSource.videoHeight || imageSource.height;
   if(!width || !height) throw new Error("ไม่สามารถอ่านขนาดภาพได้");
   if(width*height>24_000_000) throw new Error("ภาพมีขนาดใหญ่เกินไปสำหรับ OMR รุ่นทดลอง (จำกัดประมาณ 24 ล้านพิกเซล)");
   const canvas=document.createElement("canvas");
-  canvas.width=width; canvas.height=height;
+  canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   ctx.drawImage(imageSource,0,0,width,height);
   const gray=grayscale(ctx.getImageData(0,0,width,height));
@@ -219,34 +238,29 @@ export function analyzeScoreImage(imageSource, { key="C", systemIndex=0 } = {}) 
   const binary=new Uint8Array(gray.length);
   for(let i=0;i<gray.length;i++) binary[i]=gray[i]<threshold?1:0;
   const systems=findStaffLines(binary,width,height);
-  if(!systems.length) return { systems:[], events:[], warnings:["ไม่พบบรรทัด 5 เส้นที่ชัดเจน ลองใช้ภาพสแกนตรงและคมชัดขึ้น"] };
-  const system=systems[Math.min(Math.max(0,systemIndex),systems.length-1)];
-
-  // Remove only the thin horizontal staff-line pixels before notehead detection.
-  // This reduces false noteheads created where a staff line crosses the scan windows.
-  // Keep the original binary image for staff detection; use this cleaned copy for heads/stems/beams.
-  const noteBinary = binary.slice();
-  for (const lineY of system.lines) {
-    const center = Math.round(lineY);
-    for (let dy=-1; dy<=1; dy++) {
-      const y = center + dy;
-      if (y < 0 || y >= height) continue;
-      const base = y * width;
-      for (let x=0; x<width; x++) noteBinary[base+x] = 0;
+  if(!systems.length) return {systems:[],events:[],warnings:["ไม่พบบรรทัด 5 เส้นที่ชัดเจน ลองใช้ภาพสแกนตรงและคมชัดขึ้น"]};
+  const noteBinary=binary.slice();
+  // Remove thin staff-line traces before component labelling. The original remains intact for staff geometry.
+  for(const system of systems) for(const lineY of system.lines) {
+    const center=Math.round(lineY);
+    for(let dy=-1;dy<=1;dy++) {
+      const y=center+dy;if(y<0||y>=height) continue;
+      const base=y*width;
+      for(let x=0;x<width;x++) noteBinary[base+x]=0;
     }
   }
-  const events=detectHeads(noteBinary,width,height,system,key);
+  const events=[];
+  systems.forEach((system,index)=>events.push(...detectHeads(noteBinary,width,height,system,key,index)));
+  events.sort((a,b)=>a.systemIndex-b.systemIndex||a.sourceX-b.sourceX);
+  events.forEach((event,index)=>event.id=index+1);
   return {
     systems:systems.map((s,i)=>({index:i,lines:s.lines,spacing:s.spacing})),
-    selectedSystem:systemIndex,
-    events,
-    threshold,
+    events,threshold,
     warnings:[
-      "OMR รุ่นทดลอง: ตรวจหาตำแหน่งหัวโน้ตบนบรรทัดเทรเบิลเป็นหลัก",
-      "คีย์ซิกเนเจอร์ต้องเลือกเอง ระบบยังไม่อ่านเครื่องหมายหน้าเพลงอัตโนมัติ",
-      "ประเมินจังหวะจากหัวโน้ตและก้าน พร้อมตรวจคานเขบ็ตระหว่างโน้ตติดกันแบบพื้นฐาน ธงเดี่ยวและคานหลายชั้นยังไม่รองรับ ต้องตรวจและแก้เอง",
-      "ยังไม่อ่านกุญแจฟา โน้ตพัก คอร์ด เส้นโยง และเครื่องหมายเขบ็ตอย่างน่าเชื่อถือ",
-      "โปรดตรวจโน้ตทุกตัวก่อนนำไปเล่น"
+      "อ่านทุกชุดบรรทัดที่ตรวจพบในภาพเดียวกัน โดยเรียงจากบนลงล่างและซ้ายไปขวา",
+      "เริ่มแปลงด้วยคีย์ G (ผู้ใช้ไม่ต้องเลือกชุดบรรทัดหรือเปลี่ยนคีย์)",
+      "ตัวตรวจจับรุ่นทดลองใช้ connected components เพื่อคัดวัตถุหมึกก่อนประเมินหัวโน้ต ไม่ได้กวาดหาพิกเซลทั่วภาพเป็นโน้ตโดยตรง",
+      "ยังอาจพลาดโน้ตที่เชื่อมกับคาน/ตัวอักษร หรืออ่านสัญลักษณ์จังหวะผิด โปรดตรวจจุดที่วงไว้"
     ]
   };
 }
