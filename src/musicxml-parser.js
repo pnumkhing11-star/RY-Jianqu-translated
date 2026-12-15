@@ -71,6 +71,7 @@ function parsePart(part, initialKey, warnings, partIndex) {
       if (item.localName!=="note") continue;
       const voice=value(item,"voice","1");
       const staff=value(item,"staff","1");
+      const voiceKey=staff+":"+voice;
       const rawDuration=Number(value(item,"duration","0"))/divisions;
       const grace=Boolean(child(item,"grace"));
       const duration=rawDuration>0?rawDuration:(grace?0.5:0);
@@ -78,21 +79,21 @@ function parsePart(part, initialKey, warnings, partIndex) {
       if (duration<=0) { warnings.push("ข้ามโน้ตที่ไม่มี duration ในห้อง "+measureNo); continue; }
       const isChord=Boolean(child(item,"chord"));
       const isRest=Boolean(child(item,"rest"));
-      const onset=isChord && previousByVoice.has(voice) ? previousByVoice.get(voice).onset : cursor;
+      const onset=isChord && previousByVoice.has(voiceKey) ? previousByVoice.get(voiceKey).onset : cursor;
       const beamEls=children(item,"beam");
       const hasBeam=beamEls.length>0;
       let beamGroup=null;
       if (hasBeam) {
-        const state=activeBeams.get(voice);
+        const state=activeBeams.get(voiceKey);
         const begins=beamEls.some(b=>b.textContent.trim()==="begin");
         const ends=beamEls.some(b=>b.textContent.trim()==="end");
         if (begins || !state) {
           beamGroup="p"+partIndex+"-m"+measureNo+"-b"+(++beamCounter);
-          activeBeams.set(voice,beamGroup);
+          activeBeams.set(voiceKey,beamGroup);
         } else beamGroup=state;
         if (ends) activeBeams.delete(voiceKey);
       } else {
-        activeBeams.delete(voice);
+        activeBeams.delete(voiceKey);
       }
       let event={durationBeats:duration,voice,staff,measure:measureNo,onset,sourcePart:partIndex,sourceOrder:events.length,beamGroup,sourceX:null,grace};
       if (isRest) {
@@ -122,20 +123,20 @@ function parsePart(part, initialKey, warnings, partIndex) {
         event.sourceAccidental=accidentalEl ? accidentalEl.textContent.trim() : null;
       }
       if (isChord) {
-        const prior=previousByVoice.get(voice);
+        const prior=previousByVoice.get(voiceKey);
         if (prior && prior.onset===onset) {
           const chordId=prior.chordGroup || ("p"+partIndex+"-m"+measureNo+"-c"+(++chordCounter));
           prior.chordGroup=chordId;
           event.chordGroup=chordId;
           for (let j=events.length-1;j>=0;j--) {
             if (events[j]===prior) break;
-            if (events[j].onset===onset && events[j].voice===voice) events[j].chordGroup=chordId;
+            if (events[j].onset===onset && events[j].voice===voice && events[j].staff===staff) events[j].chordGroup=chordId;
           }
         }
       }
       events.push(event);
       if (!isChord) {
-        previousByVoice.set(voice,{onset,event});
+        previousByVoice.set(voiceKey,{onset,event});
         cursor+=duration;
       }
     }
@@ -167,7 +168,7 @@ export function parseMusicXML(xmlText) {
   }
   const warnings=[];
   const events=parts.flatMap((part,index)=>parsePart(part,initialKey,warnings,index));
-  events.sort((a,b)=>a.sourcePart-b.sourcePart || String(a.voice).localeCompare(String(b.voice)) || a.measure-b.measure || a.onset-b.onset || a.sourceOrder-b.sourceOrder);
+  events.sort((a,b)=>a.sourcePart-b.sourcePart || String(a.staff).localeCompare(String(b.staff)) || String(a.voice).localeCompare(String(b.voice)) || a.measure-b.measure || a.onset-b.onset || a.sourceOrder-b.sourceOrder);
   return {
     title: value(child(root,"work") || root,"work-title") || value(child(root,"movement-title") || root,"movement-title") || "Untitled score",
     initialKey: initialKey.label,
