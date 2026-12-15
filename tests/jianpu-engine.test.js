@@ -104,3 +104,12 @@ test("minor-key mapping uses relative major as Jianpu 1", () => {
     assert.equal(result.text, "1 2 3 4 5 6 7", key);
   }
 });
+
+
+test("octave dots follow the tonic register rather than the absolute C octave", () => {
+  const dMajor = convertToJianpu(
+    ["D4","C#5","D5","B4"].map(pitch => ({pitch})),
+    "D"
+  );
+  assert.equal(dMajor.text, "1 7 1\\u0307 6");
+});
