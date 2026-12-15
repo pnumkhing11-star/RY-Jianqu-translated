@@ -8,6 +8,7 @@
 - The image upload page runs this module locally for PNG, JPG and WEBP images.
 - Detected pitches and note durations can be edited before conversion; the user chooses the key signature manually.
 - The output can be downloaded as a draft Jianpu TXT file.
+- For detected image notes, the page can draw Jianpu numerals above the selected staff and export a PNG locally.
 
 ## Current supported scope
 
@@ -36,4 +37,4 @@ All image processing runs in the current browser tab using Canvas and JavaScript
 1. Build a small labeled test set of clear printed scores and compare detections with ground truth.
 2. Improve staff-line removal, notehead localization, and duplicate suppression.
 3. Add accidental, rest, stem/beam and rhythm recognition.
-4. Add PDF page rendering and score overlay/export only after image recognition is dependable.
+4. Add PDF page rendering and PDF export after image recognition and the PNG overlay have been tested on real scores.
