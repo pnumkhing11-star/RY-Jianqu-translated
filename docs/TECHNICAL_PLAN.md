@@ -81,3 +81,22 @@ Export new PDF/image locally
 - Do not add a paid OMR API or upload user scores to any third-party service.
 
 The next engineering step is to evaluate a browser-compatible OMR candidate and define a normalized MusicXML/event adapter. The user correction screen must remain part of the workflow because OMR is not perfectly accurate.
+
+
+## Implemented status (December 2026)
+
+- A dependency-free conversion engine is available at `src/jianpu-engine.js`.
+- A browser-native MusicXML parser is available at `src/musicxml-parser.js` for uncompressed `score-partwise` XML.
+- The page imports MusicXML locally, groups output by part/staff/voice, and can download converted Jianpu text as a local TXT file.
+- A small G-major MusicXML fixture is available at `examples/g-major.musicxml`; expected first-pass melody output is `12 3 7`.
+- Image and PDF files are still preview-only. No OMR has been integrated.
+- There is no PDF/PNG overlay or export yet.
+
+## Personal-use cost guardrails
+
+- Do not add paid APIs, paid model endpoints, SaaS conversion services, mandatory subscriptions, or free trials that require payment details.
+- Do not enable paid hosting, paid GitHub plans, metered cloud functions, or Actions workflows that could exceed free quotas.
+- Keep conversion and parsing in the browser. Do not upload scores or extracted note data.
+- Before adding any third-party library or model, verify its license, redistribution terms, offline/browser behavior, size, and whether any usage can incur a charge.
+- The current MusicXML parser uses only built-in browser APIs. It does not download models or contact external services at runtime.
+- If free hosting would require making a personal repository public, do not change repository visibility without the owner's explicit decision. A local static server is a zero-cost alternative.
