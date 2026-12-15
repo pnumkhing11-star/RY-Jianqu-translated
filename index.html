@@ -33,6 +33,12 @@
     iframe{width:100%;height:560px;border:0;border-radius:12px;background:#fff}
     .file-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
     .status{color:var(--gold);font-size:.9rem}
+    .omr-box{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#11142688}
+    .omr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
+    .omr-item{padding:10px;border:1px solid var(--line);border-radius:10px}
+    .omr-item label{display:block;font-size:.75rem;color:var(--muted)}
+    .omr-item input,.omr-item select,.omr-key{width:100%;padding:8px;border:1px solid #555b76;border-radius:8px;background:#171b2e;color:var(--ink)}
+    .omr-output{font:1.25rem/1.8 Georgia,serif;color:var(--gold);overflow-wrap:anywhere;margin:12px 0}
     .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
     .step{padding:14px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:.88rem}
     .step b{display:block;color:var(--ink);margin-bottom:4px}
@@ -66,6 +72,7 @@
         <button id="clear" type="button">นำไฟล์ออก</button>
       </div>
       <div id="preview-content" style="margin-top:14px"></div>
+      <div id="omr-editor"></div>
       <p class="status" id="status" role="status">ไฟล์พร้อมสำหรับขั้นตอนถัดไป</p>
     </div>
 
@@ -87,6 +94,7 @@
 <script type="module">
 import { parseMusicXML } from "./src/musicxml-parser.js";
 import { convertToJianpu } from "./src/jianpu-engine.js";
+import { analyzeScoreImage } from "./src/omr-lite.js";
 (() => {
   const input = document.getElementById('file');
   const drop = document.getElementById('drop');
@@ -95,6 +103,8 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
   const name = document.getElementById('file-name');
   const size = document.getElementById('file-size');
   const status = document.getElementById('status');
+  const omrEditor = document.getElementById('omr-editor');
+  let currentOcrEvents = [];
   let objectUrl = null;
 
   function clearFile() {
@@ -102,6 +112,8 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
     objectUrl = null;
     input.value = '';
     content.replaceChildren();
+    omrEditor.replaceChildren();
+    currentOcrEvents = [];
     wrap.style.display = 'none';
   }
   async function loadFile(file) {
@@ -177,12 +189,67 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
       const img = document.createElement('img');
       img.id = 'preview';
       img.alt = 'ตัวอย่างโน้ตเพลงที่เลือก';
+      img.onload = () => runOcr(img);
       img.src = objectUrl;
       content.append(img);
     }
-    status.textContent = 'เลือกไฟล์แล้ว · ภาพและ PDF ยังแสดงตัวอย่างเท่านั้น';
+    status.textContent = file.type === 'application/pdf' ? 'เลือกไฟล์แล้ว · PDF ยังแสดงตัวอย่างเท่านั้น' : 'กำลังเตรียมวิเคราะห์ภาพในอุปกรณ์นี้…';
     wrap.style.display = 'block';
   }
+  function runOcr(img) {
+    omrEditor.replaceChildren();
+    const box=document.createElement('section'); box.className='omr-box';
+    const title=document.createElement('strong'); title.textContent='OMR Lite · รุ่นทดลอง';
+    const intro=document.createElement('p'); intro.textContent='ระบบจะลองหาบรรทัด 5 เส้นและตำแหน่งหัวโน้ตในภาพนี้ โดยสมมติว่าเป็นกุญแจซอล (Treble clef)';
+    const keyLabel=document.createElement('label'); keyLabel.textContent='คีย์เพลง (เลือกเองเพื่อใช้กับเครื่องหมายประจำคีย์)';
+    const key=document.createElement('select'); key.className='omr-key';
+    ['C','G','D','A','E','B','F#','C#','F','Bb','Eb','Ab','Db','Gb','Am','Em','Bm','F#m','C#m','Dm','Gm','Cm'].forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;key.append(o)});
+    const run=document.createElement('button'); run.type='button';run.textContent='วิเคราะห์ภาพอีกครั้ง';
+    const summary=document.createElement('p');summary.className='meta';
+    const grid=document.createElement('div');grid.className='omr-grid';
+    const out=document.createElement('div');out.className='omr-output';
+    const warning=document.createElement('div');warning.className='meta';
+    const download=document.createElement('button');download.type='button';download.textContent='ดาวน์โหลด Jianpu .txt';
+    function updateOutput() {
+      try { out.textContent=convertToJianpu(currentOcrEvents,key.value).text || 'ไม่พบหัวโน้ต'; }
+      catch(e) { out.textContent='ตรวจข้อมูลโน้ต: '+e.message; }
+    }
+    function render() {
+      grid.replaceChildren();
+      currentOcrEvents.forEach((event,index)=>{
+        const item=document.createElement('div');item.className='omr-item';
+        const lab=document.createElement('label');lab.textContent='โน้ต '+(index+1)+' · '+Math.round(event.confidence*100)+'% ความมั่นใจ';
+        const pitch=document.createElement('input');pitch.value=event.pitch;pitch.setAttribute('aria-label','ระดับเสียงโน้ต '+(index+1));
+        pitch.addEventListener('change',()=>{event.pitch=pitch.value.trim();updateOutput()});
+        const dur=document.createElement('select');dur.setAttribute('aria-label','ความยาวโน้ต '+(index+1));
+        [[1,'1 beat'],[2,'2 beats'],[0.5,'1/2 beat'],[0.25,'1/4 beat'],[0.75,'3/4 beat'],[1.5,'1.5 beats']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===event.durationBeats)o.selected=true;dur.append(o)});
+        dur.addEventListener('change',()=>{event.durationBeats=Number(dur.value);updateOutput()});
+        item.append(lab,pitch,dur);grid.append(item);
+      });
+      updateOutput();
+    }
+    function analyze() {
+      try {
+        const result=analyzeScoreImage(img,{key:key.value});
+        currentOcrEvents=result.events;
+        summary.textContent='พบบรรทัด '+result.systems.length+' ชุด · ตรวจพบหัวโน้ต '+result.events.length+' จุด';
+        warning.textContent=result.warnings.join(' · ');
+        render();
+        status.textContent=result.events.length?'วิเคราะห์ภาพแล้ว · กรุณาตรวจและแก้โน้ตทุกตัว':'ยังตรวจไม่พบหัวโน้ตที่ชัดเจน';
+      } catch(e) { status.textContent='OMR ไม่สำเร็จ: '+e.message; }
+    }
+    key.addEventListener('change',analyze);
+    run.addEventListener('click',analyze);
+    download.addEventListener('click',()=>{
+      const text=convertToJianpu(currentOcrEvents,key.value).text;
+      const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
+    });
+    box.append(title,intro,keyLabel,key,run,summary,grid,out,warning,download);
+    omrEditor.append(box);
+    analyze();
+  }
+
   input.addEventListener('change', () => loadFile(input.files[0]));
   document.getElementById('sample').addEventListener('click', async () => {
     try {
