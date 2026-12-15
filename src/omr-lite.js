@@ -78,7 +78,7 @@ function signatureAlter(key, letter) {
   if (fifths<0) return FLAT_ORDER.slice(0,-fifths).includes(letter)?-1:0;
   return 0;
 }
-function pitchAtStep(stepFromBottom, key) {
+export function staffStepToPitch(stepFromBottom, key="G") {
   const absoluteIndex=stepFromBottom;
   const letter=LETTERS[((absoluteIndex%7)+7)%7];
   const octave=4+Math.floor((absoluteIndex+2)/7);
@@ -177,28 +177,9 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
   const [top,,,,bottom]=system.lines;
   const spacing=system.spacing,half=spacing/2;
   const components=connectedComponents(binary,width,height);
-  // The left side of a staff contains the clef, key signature and time signature.
-  // These are not noteheads. Estimate the end of that notation header from the
-  // leftmost tall, narrow symbol (normally the treble clef), then ignore all
-  // note candidates until several staff spaces to its right.
-  // Treat the complete left-hand notation header as a protected zone:
-  // clef, key signature, time signature and nearby engraving marks are not notes.
-  // Use the right edge of all substantial header components, not just one
-  // guessed clef component (clefs are often split into several connected pieces).
-  const headerSymbols=components.filter(c =>
-    c.minX<width*.28 &&
-    c.minY<=bottom+spacing*.45 &&
-    c.maxY>=top-spacing*.45 &&
-    (c.height>=spacing*.65 || c.width>=spacing*.65) &&
-    c.area>=Math.max(4,spacing*spacing*.025)
-  );
-  const headerRightEdge=headerSymbols.reduce((right,c)=>Math.max(right,c.maxX),0);
-  // Do not add a large blank margin after the clef: the first notes can begin
-  // immediately after the key/time signature. A capped boundary prevents
-  // the first measure from disappearing when a clef component is fragmented.
-  const notationStartX=headerSymbols.length
-    ? Math.min(headerRightEdge+spacing*.28,width*.17)
-    : width*.14;
+  // Do not impose a horizontal exclusion zone after the clef.
+  // A fixed/capped x boundary can hide the first notes when engraving is compact.
+  // Clef and accidental glyphs are filtered by their connected-component shape below.
   const candidates=[];
   // Only inspect connected ink objects whose dimensions are plausible for a printed notehead.
   // (possibly joined to a stem). This avoids sliding a note-shaped window over every page pixel.
@@ -209,11 +190,9 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
     // Reject standalone sharp/flat/natural glyphs. They are narrow and tall;
     // genuine noteheads retain a broad oval body, even when a stem is attached.
     const aspect=component.width/component.height;
-    if(component.height>spacing*.62 && component.width<spacing*.82 && aspect<.78) continue;
+    if(component.height>spacing*.55 && component.width<spacing*.9 && aspect<.9) continue;
     if(aspect<.24) continue;
     if(component.minY>bottom+spacing*1.8 || component.maxY<top-spacing*1.8) continue;
-    // Never label clef/key/time-signature artwork as noteheads.
-    if(component.centerX<notationStartX) continue;
     const xStart=Math.max(notationStartX,component.minX-spacing*.48);
     const xEnd=Math.min(width-1,component.maxX+spacing*.48);
     const yStart=Math.max(top-spacing*2,component.minY-spacing*.42);
@@ -232,7 +211,7 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
         if(!best||rank>best.rank) best={x,y,step,score,fill,rank};
       }
     }
-    if(best) candidates.push({...best,systemIndex,pitch:pitchAtStep(best.step,key),component});
+    if(best) candidates.push({...best,systemIndex,pitch:staffStepToPitch(best.step,key),component});
   }
   candidates.sort((a,b)=>b.rank-a.rank);
   const selected=[];
