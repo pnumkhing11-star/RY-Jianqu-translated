@@ -214,6 +214,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     function drawOverlay() {
       overlayContext.clearRect(0,0,overlay.width,overlay.height);
       currentOcrEvents.forEach((event,index)=>{
+        if (!Number.isFinite(event.sourceX) || !Number.isFinite(event.sourceY)) return;
         overlayContext.beginPath();
         overlayContext.arc(event.sourceX,event.sourceY,Math.max(8,overlay.width/100),0,Math.PI*2);
         overlayContext.lineWidth=Math.max(2,overlay.width/500);
@@ -232,6 +233,16 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     ['C','G','D','A','E','B','F#','C#','F','Bb','Eb','Ab','Db','Gb','Am','Em','Bm','F#m','C#m','Dm','Gm','Cm'].forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;key.append(o)});
     const run=document.createElement('button'); run.type='button';run.textContent='วิเคราะห์ภาพอีกครั้ง';
     const summary=document.createElement('p');summary.className='meta';
+    const addRow=document.createElement('div');addRow.className='file-row';
+    const addPitch=document.createElement('input');addPitch.placeholder='เช่น C4 หรือ F#4';addPitch.setAttribute('aria-label','เพิ่มโน้ตด้วยตนเอง');
+    const addNote=document.createElement('button');addNote.type='button';addNote.textContent='เพิ่มโน้ตที่ตกหล่น';
+    addNote.addEventListener('click',()=>{
+      const pitch=addPitch.value.trim();
+      if(!/^[A-G][#b]?-?\d+$/.test(pitch)){status.textContent='กรุณาระบุระดับเสียง เช่น C4, F#4 หรือ Bb3';return;}
+      currentOcrEvents.push({id:currentOcrEvents.length+1,pitch,durationBeats:1,confidence:1,manual:true,review:true});
+      addPitch.value='';render();drawOverlay();status.textContent='เพิ่มโน้ตด้วยตนเองแล้ว';
+    });
+    addRow.append(addPitch,addNote);
     const grid=document.createElement('div');grid.className='omr-grid';
     const out=document.createElement('div');out.className='omr-output';
     const warning=document.createElement('div');warning.className='meta';
@@ -273,7 +284,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
     });
-    box.append(title,intro,keyLabel,key,run,summary,grid,out,warning,download);
+    box.append(title,intro,keyLabel,key,run,summary,addRow,grid,out,warning,download);
     omrEditor.append(box);
     analyze();
   }
