@@ -16,6 +16,11 @@ ctx.strokeStyle="#111";ctx.lineWidth=1;
 [[180,126],[270,112],[360,98],[450,84]].forEach(([x,y])=>{
   ctx.beginPath();ctx.ellipse(x,y,6,4,0,0,Math.PI*2);ctx.fillStyle="#111";ctx.fill();
 });
+ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(275,112);ctx.lineTo(275,60);ctx.stroke();
+ctx.beginPath();ctx.moveTo(365,98);ctx.lineTo(365,60);ctx.stroke();
+ctx.lineWidth=5;
+ctx.beginPath();ctx.moveTo(275,60);ctx.lineTo(365,60);ctx.stroke();
 try {
   const result=analyzeScoreImage(canvas,{key:"C"});
   const pitches=result.events.map(e=>e.pitch);
@@ -23,6 +28,8 @@ try {
     staffSystems:result.systems.length,
     detectedCount:result.events.length,
     pitches,
+    durations:result.events.map(e=>e.durationBeats),
+    beamGroups:result.events.map(e=>e.beamGroup||null),
     expected:["E4","G4","B4","D5"],
     note:"ผลอาจต่างตามเบราว์เซอร์และการปรับ threshold"
   },null,2);
