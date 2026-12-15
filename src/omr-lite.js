@@ -193,7 +193,7 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
     if(component.height>spacing*.55 && component.width<spacing*.9 && aspect<.9) continue;
     if(aspect<.24) continue;
     if(component.minY>bottom+spacing*1.8 || component.maxY<top-spacing*1.8) continue;
-    const xStart=Math.max(notationStartX,component.minX-spacing*.48);
+    const xStart=Math.max(0,component.minX-spacing*.48);
     const xEnd=Math.min(width-1,component.maxX+spacing*.48);
     const yStart=Math.max(top-spacing*2,component.minY-spacing*.42);
     const yEnd=Math.min(bottom+spacing*2,component.maxY+spacing*.42);
