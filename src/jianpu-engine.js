@@ -96,7 +96,7 @@ function rhythmFor(durationBeats = 1) {
   ];
   const found = candidates.find(item => Math.abs(item.beats - durationBeats) < 1e-8);
   return found
-    ? { dashes: found.underlines ? 0 : Math.max(0, Math.floor(durationBeats) - 1), underlines: found.underlines, dotted: found.dotted, supported: true }
+    ? { dashes: found.underlines ? 0 : Math.max(0, Math.round((durationBeats / (found.dotted ? 1.5 : 1)) - 1)), underlines: found.underlines, dotted: found.dotted, supported: true }
     : { dashes: 0, underlines: 0, dotted: false, supported: false, originalDurationBeats: durationBeats };
 }
 
