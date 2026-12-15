@@ -255,7 +255,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       grid.replaceChildren();
       currentOcrEvents.forEach((event,index)=>{
         const item=document.createElement('div');item.className='omr-item';
-        const lab=document.createElement('label');lab.textContent='โน้ต '+(index+1)+' · '+Math.round(event.confidence*100)+'% ความมั่นใจ';
+        const lab=document.createElement('label');lab.textContent='โน้ต '+(index+1)+' · คะแนน '+Math.round(event.confidence*100)+' · '+(event.noteheadFilled?'หัวทึบ':'หัวโปร่ง')+' · '+(event.beamGroup?'มีคาน':event.stemDetected?'มีก้าน':'ไม่พบก้าน');
         const pitch=document.createElement('input');pitch.value=event.pitch;pitch.setAttribute('aria-label','ระดับเสียงโน้ต '+(index+1));
         pitch.addEventListener('change',()=>{event.pitch=pitch.value.trim();updateOutput()});
         const dur=document.createElement('select');dur.setAttribute('aria-label','ความยาวโน้ต '+(index+1));
