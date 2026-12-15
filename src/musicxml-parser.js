@@ -85,8 +85,9 @@ function parsePart(part, initialKey, warnings, partIndex) {
       let beamGroup=null;
       if (hasBeam) {
         const state=activeBeams.get(voiceKey);
-        const begins=beamEls.some(b=>b.textContent.trim()==="begin");
-        const ends=beamEls.some(b=>b.textContent.trim()==="end");
+        const primaryBeam=beamEls.filter(b=>(b.getAttribute("number") || "1")==="1");
+        const begins=primaryBeam.some(b=>b.textContent.trim()==="begin");
+        const ends=primaryBeam.some(b=>b.textContent.trim()==="end");
         if (begins || !state) {
           beamGroup="p"+partIndex+"-m"+measureNo+"-b"+(++beamCounter);
           activeBeams.set(voiceKey,beamGroup);
@@ -117,7 +118,7 @@ function parsePart(part, initialKey, warnings, partIndex) {
         const parsed=applyAlter(step,octave,alter);
         event.pitch=parsed.pitch;
         if (parsed.unsupportedDoubleAccidental) warnings.push("พบเครื่องหมายดับเบิลชาร์ป/แฟลตที่ยังแสดงผลแบบย่อ: "+parsed.pitch);
-        event.tie=children(item,"tie").map(t=>t.getAttribute("type"));
+        event.tie=[...children(item,"tie"),...children(item,"notations").flatMap(n=>children(n,"tied"))].map(t=>t.getAttribute("type"));
         event.slur=children(item,"notations").flatMap(n=>children(n,"slur").map(s=>s.getAttribute("type")));
         event.tuplet=children(item,"notations").flatMap(n=>children(n,"tuplet").map(t=>t.getAttribute("type")));
         event.sourceAccidental=accidentalEl ? accidentalEl.textContent.trim() : null;
