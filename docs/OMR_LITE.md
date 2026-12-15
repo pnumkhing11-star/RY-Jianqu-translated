@@ -4,7 +4,7 @@
 
 - `src/omr-lite.js` is a dependency-free, browser-only image analysis prototype.
 - It applies grayscale conversion and Otsu thresholding, searches for five horizontal staff lines, scores both filled-note centers and hollow-note outlines, checks for vertical stems, and looks for simple beams connecting adjacent same-direction stems.
-- Detected note positions are marked on the source image. False detections can be removed, and missed notes can be added manually.
+- Detected note positions are marked on the source image. False detections can be removed, and missed notes or rests can be added manually.
 - The image upload page runs this module locally for PNG, JPG and WEBP images.
 - Detected pitches and note durations can be edited before conversion; the user chooses the key signature manually.
 - The output can be downloaded as a draft Jianpu TXT file.
@@ -19,7 +19,7 @@
 - Basic single-beam grouping for adjacent notes when a continuous beam is detected.
 - Staff-system selector when multiple five-line groups are found.
 - User-selected major/minor key signature.
-- Manual correction of pitch and duration.
+- Manual correction of pitch and duration, plus manual insertion of notes and rests.
 
 ## Known limitations
 
