@@ -66,7 +66,8 @@ function findStaffLines(binary, width, height) {
       }
     }
   }
-  systems.sort((a,b)=>b.score-a.score);
+  // Reading order is always top-to-bottom, independent of line darkness or detection score.
+  systems.sort((a,b)=>a.lines[0]-b.lines[0]);
   return systems;
 }
 function signatureAlter(key, letter) {
