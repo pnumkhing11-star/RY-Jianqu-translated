@@ -146,7 +146,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
         const result = document.createElement('div');
         result.className = 'result';
         const heading = document.createElement('strong');
-        heading.textContent = 'ผลทดลอง · คีย์เริ่มต้น ' + parsed.initialKey + ' · ' + parsed.metadata.noteCount + ' โน้ต';
+        heading.textContent = 'ผลทดลอง · คีย์เริ่มต้น G · ' + parsed.metadata.noteCount + ' โน้ต';
         result.append(heading);
         const exportLines=[];
         for (const [label, events] of voices) {
@@ -154,7 +154,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
           const title = document.createElement('small');
           title.textContent = label;
           const output = document.createElement('pre');
-          const converted = convertToJianpu(events, parsed.initialKey);
+          const converted = convertToJianpu(events, 'G');
           output.textContent = converted.text || 'ไม่พบโน้ตที่แปลงได้';
           exportLines.push(label + '\n' + converted.text);
           line.append(title, output);
@@ -228,11 +228,8 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const box=document.createElement('section'); box.className='omr-box';
     const title=document.createElement('strong'); title.textContent='OMR Lite · รุ่นทดลอง';
     const intro=document.createElement('p'); intro.textContent='ระบบจะลองหาบรรทัด 5 เส้นและตำแหน่งหัวโน้ตในภาพนี้ โดยสมมติว่าเป็นกุญแจซอล (Treble clef)';
-    const keyLabel=document.createElement('label'); keyLabel.textContent='คีย์เพลง (เลือกเองเพื่อใช้กับเครื่องหมายประจำคีย์)';
-    const key=document.createElement('select'); key.className='omr-key';
-    ['C','G','D','A','E','B','F#','C#','F','Bb','Eb','Ab','Db','Gb','Am','Em','Bm','F#m','C#m','Dm','Gm','Cm'].forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;key.append(o)});
-    const staffLabel=document.createElement('label');staffLabel.textContent='เลือกชุดบรรทัดที่ต้องการอ่าน';
-    const staffSelect=document.createElement('select');staffSelect.className='omr-key';
+    const key='G';
+    const keyInfo=document.createElement('p');keyInfo.className='meta';keyInfo.textContent='คีย์เริ่มต้น: G major · อ่านทุกชุดบรรทัดที่ตรวจพบพร้อมกัน';
     const run=document.createElement('button'); run.type='button';run.textContent='วิเคราะห์ภาพอีกครั้ง';
     const summary=document.createElement('p');summary.className='meta';
     const addRow=document.createElement('div');addRow.className='file-row';
@@ -253,10 +250,9 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const download=document.createElement('button');download.type='button';download.textContent='ดาวน์โหลด Jianpu .txt';
     const makeOverlay=document.createElement('button');makeOverlay.type='button';makeOverlay.textContent='สร้างภาพพร้อม Jianpu';
     const exportArea=document.createElement('div');
-    let currentStaffSystem=null;
-    let knownSystemCount=0;
+    let currentStaffSystems=[];
     function updateOutput() {
-      try { out.textContent=convertToJianpu(currentOcrEvents,key.value).text || 'ไม่พบหัวโน้ต'; }
+      try { out.textContent=convertToJianpu(currentOcrEvents,key).text || 'ไม่พบหัวโน้ต'; }
       catch(e) { out.textContent='ตรวจข้อมูลโน้ต: '+e.message; }
     }
     function render() {
@@ -276,23 +272,16 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     }
     function analyze() {
       try {
-        const result=analyzeScoreImage(img,{key:key.value,systemIndex:Number(staffSelect.value||0)});
-        if(result.systems.length!==knownSystemCount){
-          knownSystemCount=result.systems.length;staffSelect.replaceChildren();
-          result.systems.forEach((system,index)=>{const option=document.createElement('option');option.value=index;option.textContent='ชุดบรรทัด '+(index+1)+' · ระยะห่าง '+system.spacing.toFixed(1)+' px';staffSelect.append(option)});
-          staffSelect.disabled=result.systems.length<2;
-        }
+        const result=analyzeScoreImage(img,{key});
         currentOcrEvents=result.events;
-        currentStaffSystem=result.systems[Number(staffSelect.value||0)] || result.systems[0] || null;
+        currentStaffSystems=result.systems;
         drawOverlay();
-        summary.textContent='พบบรรทัด '+result.systems.length+' ชุด · ตรวจพบหัวโน้ต '+result.events.length+' จุด';
+        summary.textContent='อ่านพร้อมกัน '+result.systems.length+' ชุดบรรทัด · ตรวจพบหัวโน้ต '+result.events.length+' จุด';
         warning.textContent=result.warnings.join(' · ');
         render();
         status.textContent=result.events.length?'วิเคราะห์ภาพแล้ว · กรุณาตรวจและแก้โน้ตทุกตัว':'ยังตรวจไม่พบหัวโน้ตที่ชัดเจน';
       } catch(e) { status.textContent='OMR ไม่สำเร็จ: '+e.message; }
     }
-    key.addEventListener('change',analyze);
-    staffSelect.addEventListener('change',analyze);
     run.addEventListener('click',analyze);
     makeOverlay.addEventListener('click',()=>{
       if(!currentStaffSystem){status.textContent='ยังไม่พบบรรทัดสำหรับวาง Jianpu';return;}
@@ -302,14 +291,15 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
         outputCanvas.width=img.naturalWidth;outputCanvas.height=img.naturalHeight;
         const outputContext=outputCanvas.getContext('2d');
         outputContext.drawImage(img,0,0);
-        const fontSize=Math.max(12,currentStaffSystem.spacing*.9);
-        const labelY=Math.max(fontSize*.65,currentStaffSystem.lines[0]-currentStaffSystem.spacing*.82);
-        outputContext.font='600 '+fontSize+'px serif';
         outputContext.textAlign='center';outputContext.textBaseline='middle';
         outputContext.fillStyle='#171717';
         converted.notes.forEach((note,index)=>{
           const source=currentOcrEvents[index];
           if(!Number.isFinite(source.sourceX)) return;
+          const system=currentStaffSystems[source.systemIndex] || currentStaffSystems[0];
+          const fontSize=Math.max(12,system.spacing*.9);
+          const labelY=Math.max(fontSize*.65,system.lines[0]-system.spacing*.82);
+          outputContext.font='600 '+fontSize+'px serif';
           let numeral=note.displayNumeral||note.numeral;
           if(!source.beamGroup && note.rhythm){
             numeral=numeral.replace(/(\d)/g,'$1'+'\u0332'.repeat(note.rhythm.underlines))+'-'.repeat(note.rhythm.dashes)+(note.rhythm.dotted?'.':'');
@@ -333,7 +323,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
     });
-    box.append(title,intro,keyLabel,key,staffLabel,staffSelect,run,summary,addRow,grid,out,warning,download,makeOverlay,exportArea);
+    box.append(title,intro,keyInfo,run,summary,addRow,grid,out,warning,download,makeOverlay,exportArea);
     omrEditor.append(box);
     analyze();
   }
