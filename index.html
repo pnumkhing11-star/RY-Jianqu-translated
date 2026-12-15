@@ -238,13 +238,15 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const addRow=document.createElement('div');addRow.className='file-row';
     const addPitch=document.createElement('input');addPitch.placeholder='เช่น C4 หรือ F#4';addPitch.setAttribute('aria-label','เพิ่มโน้ตด้วยตนเอง');
     const addNote=document.createElement('button');addNote.type='button';addNote.textContent='เพิ่มโน้ตที่ตกหล่น';
+    const addRest=document.createElement('button');addRest.type='button';addRest.textContent='เพิ่มตัวหยุด';
+    addRest.addEventListener('click',()=>{currentOcrEvents.push({id:currentOcrEvents.length+1,rest:true,durationBeats:1,confidence:1,manual:true,review:true});render();drawOverlay();status.textContent='เพิ่มตัวหยุดด้วยตนเองแล้ว'});
     addNote.addEventListener('click',()=>{
       const pitch=addPitch.value.trim();
       if(!/^[A-G][#b]?-?\d+$/.test(pitch)){status.textContent='กรุณาระบุระดับเสียง เช่น C4, F#4 หรือ Bb3';return;}
       currentOcrEvents.push({id:currentOcrEvents.length+1,pitch,durationBeats:1,confidence:1,manual:true,review:true});
       addPitch.value='';render();drawOverlay();status.textContent='เพิ่มโน้ตด้วยตนเองแล้ว';
     });
-    addRow.append(addPitch,addNote);
+    addRow.append(addPitch,addNote,addRest);
     const grid=document.createElement('div');grid.className='omr-grid';
     const out=document.createElement('div');out.className='omr-output';
     const warning=document.createElement('div');warning.className='meta';
@@ -258,8 +260,8 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       grid.replaceChildren();
       currentOcrEvents.forEach((event,index)=>{
         const item=document.createElement('div');item.className='omr-item';
-        const lab=document.createElement('label');lab.textContent='โน้ต '+(index+1)+' · คะแนน '+Math.round(event.confidence*100)+' · '+(event.noteheadFilled?'หัวทึบ':'หัวโปร่ง')+' · '+(event.beamGroup?'มีคาน':event.stemDetected?'มีก้าน':'ไม่พบก้าน');
-        const pitch=document.createElement('input');pitch.value=event.pitch;pitch.setAttribute('aria-label','ระดับเสียงโน้ต '+(index+1));
+        const lab=document.createElement('label');lab.textContent=(event.rest?'ตัวหยุด ':'โน้ต ')+(index+1)+' · '+(event.manual?'เพิ่มเอง':'คะแนน '+Math.round(event.confidence*100))+' · '+(event.rest?'พัก':(event.noteheadFilled?'หัวทึบ':'หัวโปร่ง')+' · '+(event.beamGroup?'มีคาน':event.stemDetected?'มีก้าน':'ไม่พบก้าน'));
+        const pitch=document.createElement('input');pitch.value=event.pitch||'';pitch.disabled=Boolean(event.rest);pitch.placeholder='เช่น C4';pitch.setAttribute('aria-label','ระดับเสียงโน้ต '+(index+1));
         pitch.addEventListener('change',()=>{event.pitch=pitch.value.trim();updateOutput()});
         const dur=document.createElement('select');dur.setAttribute('aria-label','ความยาวโน้ต '+(index+1));
         [[1,'1 beat'],[2,'2 beats'],[0.5,'1/2 beat'],[0.25,'1/4 beat'],[0.75,'3/4 beat'],[1.5,'1.5 beats']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===event.durationBeats)o.selected=true;dur.append(o)});
