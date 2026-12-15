@@ -30,7 +30,8 @@
 - `data/jianpu-rules.json` — ฐานข้อมูลกฎ Jianpu
 - `src/jianpu-engine.js` — โปรแกรมแปลงข้อมูลระดับเสียงเป็น Jianpu
 - `src/musicxml-parser.js` — อ่านไฟล์ MusicXML แบบ score-partwise ในเบราว์เซอร์
-- `tests/jianpu-engine.test.js` — ชุดทดสอบ Conversion Engine\n- `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
+- `tests/jianpu-engine.test.js` — ชุดทดสอบ Conversion Engine
+- `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
 - `examples/g-major.musicxml` — ไฟล์ตัวอย่างสำหรับทดสอบ
 - `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา
 - `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer
