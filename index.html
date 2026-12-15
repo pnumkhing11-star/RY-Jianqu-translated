@@ -123,7 +123,7 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
         const parsed = parseMusicXML(await file.text());
         const voices = new Map();
         for (const event of parsed.events) {
-          const id = 'Part ' + (event.sourcePart + 1) + ' · Voice ' + event.voice;
+          const id = 'Part ' + (event.sourcePart + 1) + ' · Staff ' + event.staff + ' · Voice ' + event.voice;
           if (!voices.has(id)) voices.set(id, []);
           voices.get(id).push(event);
         }
