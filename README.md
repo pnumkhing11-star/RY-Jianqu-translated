@@ -34,11 +34,11 @@
 - `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
 - `examples/g-major.musicxml` — ไฟล์ตัวอย่างสำหรับทดสอบ
 - `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา
-- `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer
+- `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer\n- `docs/LOCAL_USE.md` — เปิดเว็บแบบส่วนตัวในเครือข่ายท้องถิ่นโดยไม่ใช้ hosting
 
 ## วิธีทดลอง
 
-1. เปิดหน้าเว็บผ่าน static web hosting หรือ local web server
+1. สำหรับการใช้ส่วนตัว ให้เปิดผ่าน local web server ตาม `docs/LOCAL_USE.md` แทนการเผยแพร่ผ่าน GitHub Pages
 2. เลือกไฟล์ `.musicxml` หรือ `.xml`
 3. ตรวจผล Jianpu ที่แสดงแยกตาม Part, Staff และ Voice
 4. ดาวน์โหลดผลเป็น `.txt`\n5. เปิด `tests/musicxml-smoke.html` ผ่าน static web server เพื่อตรวจ smoke test ว่าตัวอย่าง G major ได้ผล `12 3 7`
@@ -61,4 +61,4 @@ MusicXML เป็นไฟล์ที่มีข้อมูลโน้ต�
 
 ## ค่าใช้จ่ายและความเป็นส่วนตัว
 
-ตัวแปลงและ MusicXML parser ไม่มี runtime dependency และใช้ browser APIs เท่านั้น ไม่มีการเรียกบริการภายนอก การเปิดเว็บผ่าน GitHub Pages ต้องอยู่ในขอบเขตแพ็กเกจฟรีของ GitHub และต้องตรวจสอบการตั้งค่า repository/Pages ก่อนเปิดใช้ ห้ามเปิดใช้บริการที่มีค่าใช้จ่ายหรือใส่ข้อมูลการชำระเงินเพื่อให้ระบบทำงาน
+ตัวแปลงและ MusicXML parser ไม่มี runtime dependency และใช้ browser APIs เท่านั้น ไม่มีการเรียกบริการภายนอก แนะนำให้ใช้ local web server ตาม `docs/LOCAL_USE.md` เพื่อไม่เผยแพร่หน้าเว็บสู่สาธารณะ GitHub repository นี้ยังเป็น public อยู่ในขณะนี้ จึงมองเห็นซอร์สโค้ดได้ ห้ามเก็บไฟล์เพลงส่วนตัวไว้ใน repository และยังไม่ได้เปิด GitHub Pages ห้ามเปิดใช้บริการที่มีค่าใช้จ่ายหรือใส่ข้อมูลการชำระเงินเพื่อให้ระบบทำงาน
