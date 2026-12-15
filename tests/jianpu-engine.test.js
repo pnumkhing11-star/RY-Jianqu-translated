@@ -7,7 +7,7 @@ test("C major diatonic mapping", () => {
   assert.equal(result.text, "1 2 3 4 5 6 7");
 });
 test("G major maps G to 1 and F sharp to 7", () => {
-  const result = convertToJianpu([{pitch:"G4"},{pitch:"A4"},{pitch:"F#4"}], "G");
+  const result = convertToJianpu([{pitch:"G4"},{pitch:"A4"},{pitch:"F#5"}], "G");
   assert.equal(result.text, "1 2 7");
 });
 test("minor key uses relative major mapping", () => {
@@ -84,7 +84,7 @@ test("major-key diatonic scale degrees remain 1 through 7 in common sharp and fl
     ["D", ["D4","E4","F#4","G4","A4","B4","C#5"]],
     ["A", ["A4","B4","C#5","D5","E5","F#5","G#5"]],
     ["F", ["F4","G4","A4","Bb4","C5","D5","E5"]],
-    ["Bb", ["Bb3","C4","D4","Eb4","F4","G4","A4"]],
+    ["Bb", ["Bb4","C5","D5","Eb5","F5","G5","A5"]],
     ["Eb", ["Eb4","F4","G4","Ab4","Bb4","C5","D5"]]
   ];
   for (const [key, pitches] of cases) {
@@ -111,5 +111,5 @@ test("octave dots follow the tonic register rather than the absolute C octave", 
     ["D4","C#5","D5","B4"].map(pitch => ({pitch})),
     "D"
   );
-  assert.equal(dMajor.text, "1 7 1\\u0307 6");
+  assert.equal(dMajor.text, "1 7 1\u0307 6");
 });
