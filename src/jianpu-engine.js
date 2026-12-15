@@ -65,8 +65,11 @@ function pitchToDegree(pitch, referencePc) {
     if (flatMap[chromatic]) mapped = { degree: flatMap[chromatic][0], accidental: flatMap[chromatic][1] };
   }
 
-  const referenceOctave = 4; // Provisional owner-approved baseline: C4.
-  const octaveDots = parsed.octave - referenceOctave;
+  // Jianpu octave marks are relative to the tonic register, not the
+  // absolute C4/C5 boundary. Place the key's tonic in octave 4 as the
+  // reference (e.g. D4=1, C#5=7 in D major; D5=1-dot).
+  const tonicReferenceMidi = 60 + referencePc;
+  const octaveDots = Math.floor((parsed.midi - tonicReferenceMidi) / 12);
   return {
     pitch: String(pitch),
     midi: parsed.midi,
@@ -164,7 +167,7 @@ export function convertToJianpu(events, key = "C") {
     notes: converted,
     warnings,
     limitations: [
-      "C4 เป็น octave อ้างอิงชั่วคราวตามค่าที่ตั้งไว้ในฐานข้อมูล",
+      "จุดบอก octave อ้างอิงจาก octave ของ tonic ในคีย์เริ่มต้น โดยวาง tonic ไว้ที่ octave 4",
       "การแปลงนี้รับชื่อระดับเสียงที่อ่านมาแล้ว ยังไม่อ่านภาพหรือ PDF ด้วยตัวเอง",
       "โน้ตที่อยู่ใน chordGroup หรือ beamGroup ใช้รูปแบบกลุ่มตามกฎเจ้าของโปรเจกต์"
     ]
