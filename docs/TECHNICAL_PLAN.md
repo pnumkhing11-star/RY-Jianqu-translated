@@ -76,7 +76,7 @@ Export new PDF/image locally
 
 ## OMR research candidates (not integrated)
 
-- **Partsong / homr-rs** demonstrates an on-device browser PWA architecture using WebAssembly and ONNX Runtime Web. It is a promising technical reference for the no-backend requirement, but its exact source/model licenses, model hosting strategy, browser compatibility (especially iOS Safari), bundle size, and attribution obligations must be audited before adoption. See https://github.com/pzfreo/partsong.
+- **Partsong / homr-rs** demonstrates an on-device browser PWA architecture using WebAssembly and ONNX Runtime Web. It is a promising technical reference for the no-backend requirement, but its exact source/model licenses, model hosting strategy, browser compatibility (especially iOS Safari), bundle size, and attribution obligations must be audited before adoption. See https://github.com/pzfreo/partsong and https://github.com/liebharc/homr.
 - **Audiveris** is a mature local OMR application with MusicXML output and an integrated correction editor, but it is a Java desktop application under AGPL-3.0, not a drop-in browser library. It is useful as a reference or optional offline workflow, not the current static-site solution. See https://github.com/Audiveris/audiveris.
 - Do not add a paid OMR API or upload user scores to any third-party service.
 
