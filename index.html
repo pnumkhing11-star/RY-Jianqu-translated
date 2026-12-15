@@ -312,7 +312,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
           if(!Number.isFinite(source.sourceX)) return;
           let numeral=note.displayNumeral||note.numeral;
           if(!source.beamGroup && note.rhythm){
-            numeral=numeral.replace(/(\\d)/g,'$1'+'\\u0332'.repeat(note.rhythm.underlines))+'-'.repeat(note.rhythm.dashes)+(note.rhythm.dotted?'.':'');
+            numeral=numeral.replace(/(\d)/g,'$1'+'\u0332'.repeat(note.rhythm.underlines))+'-'.repeat(note.rhythm.dashes)+(note.rhythm.dotted?'.':'');
           }
           outputContext.fillText(numeral,source.sourceX,labelY);
         });
