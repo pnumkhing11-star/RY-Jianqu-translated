@@ -367,7 +367,22 @@
           }
         ]
       },
-      "notation_separation": "Octave dots are placed above or below the numeral; rhythm dots are placed after the numeral. Their positions must remain visually distinct."
+      "notation_separation": "Octave dots remain above or below the relevant numeral. Beam-connected note groups are shown as consecutive numerals without rhythm dots or individual underlines. Use spacing to distinguish separate groups.",
+      "beamed_notes": {
+        "rule": "For notes connected by beams in the original staff notation, display their Jianpu numerals consecutively as a compact group. Do not add rhythm dots or individual underlines beneath these numerals. Separate the beam group from the next independent note/group with a small space.",
+        "examples": [
+          {
+            "source": "Two beam-connected notes with pitches mapping to 1 and 1, followed by a separate note mapping to 4",
+            "jianpu": "11 4"
+          },
+          {
+            "source": "A beam-connected group mapping to 1, 2, and 3",
+            "jianpu": "123"
+          }
+        ],
+        "preserve_source_grouping": "Follow the beam grouping visible in the original score. Keep the individual notes distinct even when their numerals are identical.",
+        "status": "owner_confirmed"
+      }
     },
     "accidental_handling": {
       "natural": {
@@ -485,7 +500,7 @@
       "chords": "Place chord degrees together in parentheses, e.g. (357), aligned with the source chord.",
       "accidentals": "Place sharp/flat symbols slightly above and to the right of the corresponding Jianpu numeral.",
       "octave_dots": "Place octave dots above the numeral for notes above the reference C octave, and below the numeral for notes below it. Stack one dot per octave difference.",
-      "rhythm_marks": "Place duration underlines beneath the numeral; place duration dashes and rhythm dots according to Jianpu duration notation, keeping octave dots visually distinct.",
+      "rhythm_marks": "For beam-connected notes, place Jianpu numerals consecutively as a compact group without rhythm dots or individual underlines, following the original beam grouping. Separate independent groups with spacing. Preserve octave dots and original Tie, Slur, and Tuplet marks.",
       "preserved_marks": "Keep Tie, Slur, and Tuplet marks as they appear in the original score, in their original visual relationship to the notes. Do not independently reinterpret or redraw them in the first implementation.",
       "status": "owner_confirmed_layout_direction"
     }
