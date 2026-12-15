@@ -159,7 +159,7 @@ def parse_musicxml(path: Path, key: str, tonic_octave: int):
 
 def pitch_to_jianpu(note, key, tonic_octave):
     if note=="rest": return "0"
-    m=re.match(r"^([A-G])([#b]?)(-?\\d+)$",note)
+    m=re.match(r"^([A-G])([#b]?)(-?\d+)$",note)
     if not m: return "?"
     name=m.group(1)+m.group(2); octave=int(m.group(3))
     if name not in PITCH or key not in MAJOR: return "?"
