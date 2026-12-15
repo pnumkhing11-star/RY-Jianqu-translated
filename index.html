@@ -55,6 +55,7 @@
       <strong>ลากไฟล์มาวางที่นี่</strong>
       <p>หรือเลือกไฟล์จากอุปกรณ์ของคุณ</p>
       <label class="file-button" for="file">เลือกไฟล์</label>
+      <button id="sample" type="button">ลองไฟล์ตัวอย่าง</button>
       <input id="file" type="file" accept=".pdf,.musicxml,.xml,image/png,image/jpeg,image/webp,application/pdf,application/xml,text/xml">
       <div class="meta">PDF · PNG · JPG · WEBP · MusicXML (.musicxml / .xml)</div>
     </div>
@@ -109,7 +110,7 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
     const isMusicXML = extension === 'musicxml' || extension === 'xml';
     const allowed = ['application/pdf','image/png','image/jpeg','image/webp'];
     if (!allowed.includes(file.type) && !isMusicXML) {
-      status.textContent = 'ชนิดไฟล์นี้ยังไม่รองรับ กรุณาเลือก PDF, PNG, JPG หรือ WEBP';
+      status.textContent = 'ชนิดไฟล์นี้ยังไม่รองรับ กรุณาเลือก PDF, PNG, JPG, WEBP หรือ MusicXML';
       wrap.style.display = 'block';
       return;
     }
@@ -183,6 +184,17 @@ import { convertToJianpu } from "./src/jianpu-engine.js";
     wrap.style.display = 'block';
   }
   input.addEventListener('change', () => loadFile(input.files[0]));
+  document.getElementById('sample').addEventListener('click', async () => {
+    try {
+      const response=await fetch('./examples/g-major.musicxml');
+      if (!response.ok) throw new Error('ไม่พบไฟล์ตัวอย่างบนเว็บไซต์');
+      const sampleText=await response.text();
+      loadFile(new File([sampleText],'g-major.musicxml',{type:'application/xml'}));
+    } catch (error) {
+      status.textContent='โหลดตัวอย่างไม่สำเร็จ: '+error.message;
+      wrap.style.display='block';
+    }
+  });
   document.getElementById('clear').addEventListener('click', clearFile);
   ['dragenter','dragover'].forEach(type => drop.addEventListener(type, event => {
     event.preventDefault(); drop.classList.add('drag');
