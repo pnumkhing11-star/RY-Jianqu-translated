@@ -146,7 +146,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
         const result = document.createElement('div');
         result.className = 'result';
         const heading = document.createElement('strong');
-        heading.textContent = 'ผลทดลอง · คีย์เริ่มต้น G · ' + parsed.metadata.noteCount + ' โน้ต';
+        heading.textContent = 'ผลแปลง · คีย์จาก MusicXML: ' + parsed.initialKey + ' · ' + parsed.metadata.noteCount + ' โน้ต';
         result.append(heading);
         const exportLines=[];
         for (const [label, events] of voices) {
@@ -154,7 +154,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
           const title = document.createElement('small');
           title.textContent = label;
           const output = document.createElement('pre');
-          const converted = convertToJianpu(events, 'G');
+          const converted = convertToJianpu(events, parsed.initialKey);
           output.textContent = converted.text || 'ไม่พบโน้ตที่แปลงได้';
           exportLines.push(label + '\n' + converted.text);
           line.append(title, output);
@@ -176,7 +176,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
         });
         result.append(exportButton);
         content.append(result);
-        status.textContent = 'แปลง MusicXML สำเร็จในอุปกรณ์นี้ · ยังไม่ใช่การอ่านจากภาพ';
+        status.textContent = 'แปลง MusicXML สำเร็จในอุปกรณ์นี้ · ใช้คีย์ ' + parsed.initialKey + ' จากไฟล์ · ไม่ได้อ่านจากภาพ';
       } catch (error) {
         status.textContent = 'อ่านไฟล์ไม่สำเร็จ: ' + error.message;
       }
