@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b2e">
+  <title>RY Jianqu Translator</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111426;--panel:#1b2037;--panel2:#222943;--ink:#f4f0e8;--muted:#b9b5c7;--rose:#d88b9b;--gold:#d8bd83;--line:#3a405b}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#34304b 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    main{width:min(900px,calc(100% - 32px));margin:0 auto;padding:48px 0 64px}
+    header{margin-bottom:28px}
+    .eyebrow{color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:.75rem}
+    h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2rem,6vw,3.3rem);line-height:1.1;margin:10px 0}
+    h1 span{color:var(--rose)}
+    p{color:var(--muted)}
+    .panel{background:linear-gradient(145deg,rgba(34,41,67,.96),rgba(27,32,55,.96));border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 50px #0003}
+    .drop{border:1.5px dashed #77728f;border-radius:16px;padding:34px 18px;text-align:center;background:#11142655;transition:.2s}
+    .drop.drag{border-color:var(--rose);background:#d88b9b14}
+    .symbol{font-size:2rem;color:var(--gold)}
+    button,.file-button{display:inline-block;border:0;border-radius:999px;background:var(--rose);color:#211a27;padding:11px 20px;font-weight:700;cursor:pointer;font-size:.95rem}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .meta{font-size:.86rem;margin-top:12px}
+    .privacy{display:flex;gap:10px;align-items:flex-start;background:#11142677;border-radius:12px;padding:13px 15px;margin-top:20px;font-size:.9rem;color:var(--muted)}
+    .privacy strong{color:var(--gold)}
+    #preview-wrap{display:none;margin-top:22px}
+    #preview{width:100%;max-height:560px;object-fit:contain;background:#fff;border-radius:12px}
+    iframe{width:100%;height:560px;border:0;border-radius:12px;background:#fff}
+    .file-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+    .status{color:var(--gold);font-size:.9rem}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+    .step{padding:14px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:.88rem}
+    .step b{display:block;color:var(--ink);margin-bottom:4px}
+    footer{text-align:center;color:#89869c;font-size:.8rem;margin-top:28px}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">A local-first music notation tool</div>
+    <h1>RY <span>Jianqu</span> Translator</h1>
+    <p>แปลงโน้ตเพลงสากลเป็นโน้ตตัวเลข Jianpu พร้อมแทรกกลับลงในเอกสารต้นฉบับ</p>
+  </header>
+
+  <section class="panel">
+    <h2>เริ่มจากไฟล์โน้ตเพลง</h2>
+    <p>รองรับไฟล์ภาพและ PDF ในขั้นตอนเตรียมระบบ</p>
+    <div class="drop" id="drop">
+      <div class="symbol">♫</div>
+      <strong>ลากไฟล์มาวางที่นี่</strong>
+      <p>หรือเลือกไฟล์จากอุปกรณ์ของคุณ</p>
+      <label class="file-button" for="file">เลือกไฟล์</label>
+      <input id="file" type="file" accept=".pdf,image/png,image/jpeg,image/webp,application/pdf">
+      <div class="meta">PDF · PNG · JPG · WEBP</div>
+    </div>
+
+    <div id="preview-wrap">
+      <div class="file-row">
+        <div><strong id="file-name"></strong><div class="meta" id="file-size"></div></div>
+        <button id="clear" type="button">นำไฟล์ออก</button>
+      </div>
+      <div id="preview-content" style="margin-top:14px"></div>
+      <p class="status" id="status" role="status">ไฟล์พร้อมสำหรับขั้นตอนถัดไป</p>
+    </div>
+
+    <div class="privacy">
+      <span>◈</span>
+      <div><strong>ประมวลผลในอุปกรณ์ของคุณ</strong><br>เป้าหมายของระบบคือไม่อัปโหลดไฟล์เพลงไปยังเซิร์ฟเวอร์หรือ AI ภายนอก ไฟล์ตัวอย่างที่เลือกในหน้านี้ใช้เพื่อแสดงตัวอย่างเท่านั้น</div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><b>01 · Upload</b>เลือกภาพหรือ PDF</div>
+      <div class="step"><b>02 · Recognize</b>อ่านสัญลักษณ์โน้ตด้วย OMR</div>
+      <div class="step"><b>03 · Convert</b>แปลงตามกฎ Jianpu</div>
+      <div class="step"><b>04 · Export</b>แทรกโน้ตและส่งออกไฟล์ใหม่</div>
+    </div>
+    <p class="meta">สถานะการพัฒนา: โครงหน้าเว็บเบื้องต้น · ระบบอ่านโน้ตและแปลงโน้ตยังอยู่ระหว่างพัฒนา</p>
+  </section>
+  <footer>RY Dreamer · RY Jianqu Translator</footer>
+</main>
+<script>
+(() => {
+  const input = document.getElementById('file');
+  const drop = document.getElementById('drop');
+  const wrap = document.getElementById('preview-wrap');
+  const content = document.getElementById('preview-content');
+  const name = document.getElementById('file-name');
+  const size = document.getElementById('file-size');
+  const status = document.getElementById('status');
+  let objectUrl = null;
+
+  function clearFile() {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    input.value = '';
+    content.replaceChildren();
+    wrap.style.display = 'none';
+  }
+  function loadFile(file) {
+    if (!file) return;
+    const allowed = ['application/pdf','image/png','image/jpeg','image/webp'];
+    if (!allowed.includes(file.type)) {
+      status.textContent = 'ชนิดไฟล์นี้ยังไม่รองรับ กรุณาเลือก PDF, PNG, JPG หรือ WEBP';
+      wrap.style.display = 'block';
+      return;
+    }
+    clearFile();
+    objectUrl = URL.createObjectURL(file);
+    name.textContent = file.name;
+    size.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+    if (file.type === 'application/pdf') {
+      const frame = document.createElement('iframe');
+      frame.title = 'ตัวอย่างไฟล์ PDF';
+      frame.src = objectUrl;
+      content.append(frame);
+    } else {
+      const img = document.createElement('img');
+      img.id = 'preview';
+      img.alt = 'ตัวอย่างโน้ตเพลงที่เลือก';
+      img.src = objectUrl;
+      content.append(img);
+    }
+    status.textContent = 'เลือกไฟล์แล้ว · ยังไม่ได้เริ่มอ่านหรือแปลงโน้ต';
+    wrap.style.display = 'block';
+  }
+  input.addEventListener('change', () => loadFile(input.files[0]));
+  document.getElementById('clear').addEventListener('click', clearFile);
+  ['dragenter','dragover'].forEach(type => drop.addEventListener(type, event => {
+    event.preventDefault(); drop.classList.add('drag');
+  }));
+  ['dragleave','drop'].forEach(type => drop.addEventListener(type, event => {
+    event.preventDefault(); drop.classList.remove('drag');
+  }));
+  drop.addEventListener('drop', event => loadFile(event.dataTransfer.files[0]));
+  window.addEventListener('pagehide', () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  });
+})();
+</script>
+</body>
+</html>
