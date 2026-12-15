@@ -251,6 +251,9 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const out=document.createElement('div');out.className='omr-output';
     const warning=document.createElement('div');warning.className='meta';
     const download=document.createElement('button');download.type='button';download.textContent='ดาวน์โหลด Jianpu .txt';
+    const makeOverlay=document.createElement('button');makeOverlay.type='button';makeOverlay.textContent='สร้างภาพพร้อม Jianpu';
+    const exportArea=document.createElement('div');
+    let currentStaffSystem=null;
     let knownSystemCount=0;
     function updateOutput() {
       try { out.textContent=convertToJianpu(currentOcrEvents,key.value).text || 'ไม่พบหัวโน้ต'; }
@@ -280,6 +283,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
           staffSelect.disabled=result.systems.length<2;
         }
         currentOcrEvents=result.events;
+        currentStaffSystem=result.systems[Number(staffSelect.value||0)] || result.systems[0] || null;
         drawOverlay();
         summary.textContent='พบบรรทัด '+result.systems.length+' ชุด · ตรวจพบหัวโน้ต '+result.events.length+' จุด';
         warning.textContent=result.warnings.join(' · ');
@@ -290,12 +294,46 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     key.addEventListener('change',analyze);
     staffSelect.addEventListener('change',analyze);
     run.addEventListener('click',analyze);
+    makeOverlay.addEventListener('click',()=>{
+      if(!currentStaffSystem){status.textContent='ยังไม่พบบรรทัดสำหรับวาง Jianpu';return;}
+      try {
+        const converted=convertToJianpu(currentOcrEvents,key.value);
+        const outputCanvas=document.createElement('canvas');
+        outputCanvas.width=img.naturalWidth;outputCanvas.height=img.naturalHeight;
+        const outputContext=outputCanvas.getContext('2d');
+        outputContext.drawImage(img,0,0);
+        const fontSize=Math.max(12,currentStaffSystem.spacing*.9);
+        const labelY=Math.max(fontSize*.65,currentStaffSystem.lines[0]-currentStaffSystem.spacing*.82);
+        outputContext.font='600 '+fontSize+'px serif';
+        outputContext.textAlign='center';outputContext.textBaseline='middle';
+        outputContext.fillStyle='#171717';
+        converted.notes.forEach((note,index)=>{
+          const source=currentOcrEvents[index];
+          if(!Number.isFinite(source.sourceX)) return;
+          let numeral=note.displayNumeral||note.numeral;
+          if(!source.beamGroup && note.rhythm){
+            numeral=numeral.replace(/(\\d)/g,'$1'+'\\u0332'.repeat(note.rhythm.underlines))+'-'.repeat(note.rhythm.dashes)+(note.rhythm.dotted?'.':'');
+          }
+          outputContext.fillText(numeral,source.sourceX,labelY);
+        });
+        exportArea.replaceChildren();
+        outputCanvas.style.width='100%';outputCanvas.style.height='auto';outputCanvas.style.maxHeight='560px';outputCanvas.style.objectFit='contain';
+        exportArea.append(outputCanvas);
+        const save=document.createElement('button');save.type='button';save.textContent='ดาวน์โหลดภาพ PNG';
+        save.addEventListener('click',()=>outputCanvas.toBlob(blob=>{
+          if(!blob){status.textContent='สร้างไฟล์ PNG ไม่สำเร็จ';return;}
+          const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='jianpu-overlay.png';a.click();URL.revokeObjectURL(url);
+        },'image/png'));
+        exportArea.append(save);
+        status.textContent='สร้างภาพ Jianpu แล้ว · โน้ตที่เพิ่มเองโดยไม่มีตำแหน่งบนภาพจะไม่ถูกวาง';
+      } catch(error) { status.textContent='สร้างภาพไม่สำเร็จ: '+error.message; }
+    });
     download.addEventListener('click',()=>{
       const text=convertToJianpu(currentOcrEvents,key.value).text;
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
     });
-    box.append(title,intro,keyLabel,key,staffLabel,staffSelect,run,summary,addRow,grid,out,warning,download);
+    box.append(title,intro,keyLabel,key,staffLabel,staffSelect,run,summary,addRow,grid,out,warning,download,makeOverlay,exportArea);
     omrEditor.append(box);
     analyze();
   }
