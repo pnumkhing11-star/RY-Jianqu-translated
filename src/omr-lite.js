@@ -193,9 +193,12 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
     c.area>=Math.max(4,spacing*spacing*.025)
   );
   const headerRightEdge=headerSymbols.reduce((right,c)=>Math.max(right,c.maxX),0);
+  // Do not add a large blank margin after the clef: the first notes can begin
+  // immediately after the key/time signature. A capped boundary prevents
+  // the first measure from disappearing when a clef component is fragmented.
   const notationStartX=headerSymbols.length
-    ? headerRightEdge+spacing*1.25
-    : width*.22;
+    ? Math.min(headerRightEdge+spacing*.28,width*.17)
+    : width*.14;
   const candidates=[];
   // Only inspect connected ink objects whose dimensions are plausible for a printed notehead.
   // (possibly joined to a stem). This avoids sliding a note-shaped window over every page pixel.
@@ -203,8 +206,11 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
     if(component.area<Math.max(5,spacing*spacing*.035) || component.area>spacing*spacing*2.4) continue;
     if(component.width<spacing*.42 || component.width>spacing*1.55) continue;
     if(component.height<spacing*.28 || component.height>spacing*2.65) continue;
-    // Accidentals and clef fragments are generally tall/narrow, unlike oval noteheads.
-    if(component.width/component.height<.30) continue;
+    // Reject standalone sharp/flat/natural glyphs. They are narrow and tall;
+    // genuine noteheads retain a broad oval body, even when a stem is attached.
+    const aspect=component.width/component.height;
+    if(component.height>spacing*.62 && component.width<spacing*.82 && aspect<.78) continue;
+    if(aspect<.24) continue;
     if(component.minY>bottom+spacing*1.8 || component.maxY<top-spacing*1.8) continue;
     // Never label clef/key/time-signature artwork as noteheads.
     if(component.centerX<notationStartX) continue;
