@@ -228,8 +228,30 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
     const box=document.createElement('section'); box.className='omr-box';
     const title=document.createElement('strong'); title.textContent='OMR Lite · รุ่นทดลอง';
     const intro=document.createElement('p'); intro.textContent='ระบบจะลองหาบรรทัด 5 เส้นและตำแหน่งหัวโน้ตในภาพนี้ โดยสมมติว่าเป็นกุญแจซอล (Treble clef)';
-    const key='G';
-    const keyInfo=document.createElement('p');keyInfo.className='meta';keyInfo.textContent='คีย์เริ่มต้น: G major · อ่านทุกชุดบรรทัดที่ตรวจพบพร้อมกัน';
+    let key='G';
+    const keyLabel=document.createElement('label');
+    keyLabel.textContent='คีย์เริ่มต้นของเพลง (Key signature) ';
+    const keySelect=document.createElement('select');
+    const keyOptions=[
+      ['C','C major'],['G','G major'],['D','D major'],['A','A major'],['E','E major'],['B','B major'],['F#','F♯ major'],['C#','C♯ major'],
+      ['F','F major'],['Bb','B♭ major'],['Eb','E♭ major'],['Ab','A♭ major'],['Db','D♭ major'],['Gb','G♭ major'],['Cb','C♭ major'],
+      ['Am','A minor'],['Em','E minor'],['Bm','B minor'],['F#m','F♯ minor'],['C#m','C♯ minor'],['G#m','G♯ minor'],['D#m','D♯ minor'],['A#m','A♯ minor'],
+      ['Dm','D minor'],['Gm','G minor'],['Cm','C minor'],['Fm','F minor'],['Bbm','B♭ minor'],['Ebm','E♭ minor'],['Abm','A♭ minor']
+    ];
+    keyOptions.forEach(([value,label])=>{
+      const option=document.createElement('option');option.value=value;option.textContent=label;
+      if(value===key) option.selected=true;
+      keySelect.append(option);
+    });
+    const keyInfo=document.createElement('p');keyInfo.className='meta';
+    keyInfo.textContent='คีย์นี้ใช้ทั้งกำหนดเครื่องหมายประจำคีย์และแปลงเป็นเลข Jianpu · ระบบภาพยังตรวจคีย์อัตโนมัติไม่ได้';
+    keySelect.addEventListener('change',()=>{
+      key=keySelect.value;
+      status.textContent='เปลี่ยนคีย์เป็น '+keySelect.selectedOptions[0].textContent+' แล้ว · กำลังคำนวณ Jianpu ใหม่';
+      if(currentStaffSystems.length) analyze();
+      else render();
+    });
+    keyLabel.append(keySelect);
     const run=document.createElement('button'); run.type='button';run.textContent='วิเคราะห์ภาพอีกครั้ง';
     const summary=document.createElement('p');summary.className='meta';
     const addRow=document.createElement('div');addRow.className='file-row';
@@ -323,7 +345,7 @@ import { analyzeScoreImage } from "./src/omr-lite.js";
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='jianpu-omr-draft.txt';a.click();URL.revokeObjectURL(url);
     });
-    box.append(title,intro,keyInfo,run,summary,addRow,grid,out,warning,download,makeOverlay,exportArea);
+    box.append(title,intro,keyLabel,keyInfo,run,summary,addRow,grid,out,warning,download,makeOverlay,exportArea);
     omrEditor.append(box);
     analyze();
   }
