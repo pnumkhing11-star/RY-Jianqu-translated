@@ -30,7 +30,7 @@
 - `data/jianpu-rules.json` — ฐานข้อมูลกฎ Jianpu
 - `src/jianpu-engine.js` — โปรแกรมแปลงข้อมูลระดับเสียงเป็น Jianpu
 - `src/musicxml-parser.js` — อ่านไฟล์ MusicXML แบบ score-partwise ในเบราว์เซอร์
-- `tests/jianpu-engine.test.js` — ชุดทดสอบ Conversion Engine
+- `tests/jianpu-engine.test.js` — ชุดทดสอบ Conversion Engine\n- `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
 - `examples/g-major.musicxml` — ไฟล์ตัวอย่างสำหรับทดสอบ
 - `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา
 - `docs/MUSICXML_IMPORT.md` — วิธีใช้และข้อจำกัดของ MusicXML importer
@@ -40,7 +40,7 @@
 1. เปิดหน้าเว็บผ่าน static web hosting หรือ local web server
 2. เลือกไฟล์ `.musicxml` หรือ `.xml`
 3. ตรวจผล Jianpu ที่แสดงแยกตาม Part, Staff และ Voice
-4. ดาวน์โหลดผลเป็น `.txt`
+4. ดาวน์โหลดผลเป็น `.txt`\n5. เปิด `tests/musicxml-smoke.html` ผ่าน static web server เพื่อตรวจ smoke test ว่าตัวอย่าง G major ได้ผล `12 3 7`
 
 ไฟล์ `examples/g-major.musicxml` ควรให้ผลลัพธ์เมโลดี้เป็น `12 3 7` ตามกฎเขบ็ตที่เจ้าของโปรเจกต์ยืนยัน
 
