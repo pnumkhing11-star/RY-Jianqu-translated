@@ -146,13 +146,13 @@ export function convertToJianpu(events, key = "C") {
       const group = [];
       const groupId = event.beamGroup;
       while (i < converted.length && converted[i].beamGroup === groupId) group.push(converted[i++]);
-      const text = group.map(item => item.numeral).join("");
+      const text = group.map(item => (item.displayNumeral ?? item.numeral).replace(/(\d)/g, "$1" + "\u0332".repeat(item.rhythm.underlines)) + "-".repeat(item.rhythm.dashes) + (item.rhythm.dotted ? "." : "")).join("");
       chunks.push({ type: "beam", text, notes: group });
       continue;
     }
     const rhythm = event.rhythm;
     if (!rhythm.supported) warnings.push(`ยังไม่รองรับค่าจังหวะ ${event.durationBeats} beats ของโน้ต ${event.pitch || "พัก"}`);
-    chunks.push({ type: event.rest ? "rest" : "note", text: (event.displayNumeral ?? event.numeral).replace(/(\\d)/g, "$1" + "\\u0332".repeat(rhythm.underlines)) + "-".repeat(rhythm.dashes) + (rhythm.dotted ? "." : ""), notes: [event] });
+    chunks.push({ type: event.rest ? "rest" : "note", text: (event.displayNumeral ?? event.numeral).replace(/(\d)/g, "$1" + "\u0332".repeat(rhythm.underlines)) + "-".repeat(rhythm.dashes) + (rhythm.dotted ? "." : ""), notes: [event] });
     i++;
   }
 
