@@ -53,3 +53,25 @@ test("Fly Me to the Moon opening reference in D major descends as 1-dot, 7, 6, 5
   );
   assert.equal(result.text, "1\u0307 7 6 5");
 });
+
+
+test("treble staff step mapping uses bottom line E4 and ascends diatonically", async () => {
+  const { staffStepToPitch } = await import("../src/omr-lite.js");
+  assert.deepEqual(
+    [0,1,2,3,4,5,6,7,8].map(step => staffStepToPitch(step,"C")),
+    ["E4","F4","G4","A4","B4","C5","D5","E5","F5"]
+  );
+});
+
+test("G major staff mapping applies F sharp without shifting scale degrees", async () => {
+  const { staffStepToPitch } = await import("../src/omr-lite.js");
+  assert.deepEqual(
+    [5,6,7,8].map(step => staffStepToPitch(step,"G")),
+    ["C5","D5","E5","F#5"]
+  );
+  const result = convertToJianpu(
+    [5,6,7,8].map(step => ({pitch:staffStepToPitch(step,"G")})),
+    "G"
+  );
+  assert.equal(result.text,"4 5 6 7");
+});
