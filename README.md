@@ -33,6 +33,7 @@
 - `src/omr-lite.js` — OMR ต้นแบบสำหรับภาพโน้ตพิมพ์ชัด ใช้ตรวจหาบรรทัดและตำแหน่งหัวโน้ต
 - `tests/jianpu-engine.test.js` — ชุดทดสอบ Conversion Engine
 - `tests/musicxml-smoke.html` — ทดสอบ MusicXML parser + conversion ในเบราว์เซอร์
+- `tests/omr-smoke.html` — ภาพสังเคราะห์สำหรับทดสอบ OMR Lite ในเบราว์เซอร์
 - `examples/g-major.musicxml` — ไฟล์ตัวอย่างสำหรับทดสอบ
 - `docs/TECHNICAL_PLAN.md` — สถาปัตยกรรมและแผนพัฒนา
 - `docs/OMR_LITE.md` — ขอบเขตและข้อจำกัดของ OMR รุ่นทดลอง
