@@ -177,15 +177,33 @@ function detectHeads(binary,width,height,system,key,systemIndex) {
   const [top,,,,bottom]=system.lines;
   const spacing=system.spacing,half=spacing/2;
   const components=connectedComponents(binary,width,height);
+  // The left side of a staff contains the clef, key signature and time signature.
+  // These are not noteheads. Estimate the end of that notation header from the
+  // leftmost tall, narrow symbol (normally the treble clef), then ignore all
+  // note candidates until several staff spaces to its right.
+  const headerSymbols=components.filter(c =>
+    c.minY<=bottom+spacing*.25 &&
+    c.maxY>=top-spacing*.25 &&
+    c.height>=spacing*1.35 &&
+    c.height<=spacing*4.8 &&
+    c.width<=spacing*2.4 &&
+    c.minX<width*.32
+  );
+  const clefLike=headerSymbols.sort((a,b)=>a.minX-b.minX)[0];
+  const notationStartX=clefLike
+    ? clefLike.maxX+spacing*8
+    : width*.18;
   const candidates=[];
-  // Only inspect connected ink objects whose dimensions are plausible for a printed notehead
+  // Only inspect connected ink objects whose dimensions are plausible for a printed notehead.
   // (possibly joined to a stem). This avoids sliding a note-shaped window over every page pixel.
   for(const component of components) {
     if(component.area<Math.max(5,spacing*spacing*.035) || component.area>spacing*spacing*2.4) continue;
     if(component.width<spacing*.38 || component.width>spacing*1.65) continue;
     if(component.height<spacing*.28 || component.height>spacing*2.9) continue;
     if(component.minY>bottom+spacing*1.8 || component.maxY<top-spacing*1.8) continue;
-    const xStart=Math.max(0,component.minX-spacing*.48);
+    // Never label clef/key/time-signature artwork as noteheads.
+    if(component.centerX<notationStartX) continue;
+    const xStart=Math.max(notationStartX,component.minX-spacing*.48);
     const xEnd=Math.min(width-1,component.maxX+spacing*.48);
     const yStart=Math.max(top-spacing*2,component.minY-spacing*.42);
     const yEnd=Math.min(bottom+spacing*2,component.maxY+spacing*.42);
